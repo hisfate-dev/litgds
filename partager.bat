@@ -3,8 +3,8 @@ chcp 65001 >nul
 cd /d "%~dp0"
 title LitGDS en ligne
 
-rem Publie cette version Laravel + MySQL a une adresse https provisoire, par un tunnel Cloudflare gratuit.
-rem L'adresse fonctionne tant que cette fenetre reste ouverte.
+rem Relie https://litgds.hisfate.workers.dev a cette version Laravel + MySQL, par un tunnel Cloudflare gratuit.
+rem Le site revient a sa version de secours quand cette fenetre est fermee.
 
 if exist "C:\xampp\php\php.exe" ( set "PHP=C:\xampp\php\php.exe" ) else ( set "PHP=php" )
 
@@ -21,17 +21,8 @@ if not exist "%TUNNEL%" (
   move /y "%TUNNEL%.part" "%TUNNEL%" >nul
 )
 
-rem 3. Serveur a part, port 8100 : les pages d'erreur detaillees sont coupees pour le public
-"%PHP%" artisan litgds:installer
+rem 3. Base prete, puis serveur, tunnel et liaison avec le site public ("partager.bat neuf" recalcule les donnees)
+if /i "%~1"=="neuf" ( "%PHP%" artisan litgds:installer --force ) else ( "%PHP%" artisan litgds:installer )
 if errorlevel 1 ( pause & exit /b 1 )
-set "APP_ENV=production"
-set "APP_DEBUG=false"
-set "SESSION_SECURE_COOKIE=true"
-start "Serveur LitGDS" /min "%PHP%" artisan serve --port=8100 --no-reload
-
-echo.
-echo L'adresse publique s'affiche ci-dessous : https://....trycloudflare.com
-echo Fermez cette fenetre et la fenetre "Serveur LitGDS" pour tout arreter.
-echo.
-"%TUNNEL%" tunnel --url http://127.0.0.1:8100
+"%PHP%" artisan litgds:partager --cloudflared="%~dp0%TUNNEL%"
 pause

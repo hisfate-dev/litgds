@@ -56,9 +56,13 @@ Laravel 12, MySQL, JavaScript sans framework ni étape de compilation.
 
 ### Laravel et MySQL, par un tunnel Cloudflare
 
-Lancer `demarrer.bat` une première fois, puis `partager.bat` (macOS ou Linux : `./partager.sh`). Une adresse `https://….trycloudflare.com` s'affiche : elle ouvre l'application Laravel et la base MySQL de cet ordinateur, gratuitement et sans compte. Elle change à chaque lancement et s'arrête avec la fenêtre.
+Lancer `demarrer.bat` une première fois, puis `partager.bat` (macOS ou Linux : `./partager.sh`). Tant que cette fenêtre est ouverte, https://litgds.hisfate.workers.dev montre l'application Laravel et la base MySQL de cet ordinateur. Tout le monde y travaille sur la même base.
 
-### Version permanente
+`php artisan litgds:partager` lance le serveur et le tunnel, puis envoie l'adresse du tunnel au site toutes les 30 secondes. Le Worker (`enligne/src/relais.js`) transmet alors les pages et l'API à Laravel. La clé `storage/app/partage.cle` autorise cet envoi ; elle n'est pas dans le dépôt.
+
+### Version de secours
+
+Quand l'ordinateur est éteint, le site passe tout seul à cette version.
 
 Cloudflare n'exécute ni PHP ni MySQL dans son offre gratuite. Le dossier `enligne/` contient donc la même interface et les mêmes règles, avec un serveur réécrit en JavaScript (Workers et Durable Object SQLite). Chaque visiteur a sa propre salle de démonstration ; « Copier le lien de la salle », dans le menu du compte, permet de la partager entre plusieurs ordinateurs. Une salle est effacée après 30 jours sans connexion.
 

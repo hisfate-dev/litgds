@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', AccueilController::class)->name('accueil');
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', [ConnexionController::class, 'formulaire'])->name('connexion');
-    Route::post('/connexion', [ConnexionController::class, 'connecter'])->middleware('throttle:10,1');
+    // Par le site public, toute la classe arrive avec la même adresse : la limite est donc large.
+    Route::post('/connexion', [ConnexionController::class, 'connecter'])->middleware('throttle:60,1');
 });
 Route::middleware('auth')->group(function () {
     Route::view('/application', 'application')->name('application');
