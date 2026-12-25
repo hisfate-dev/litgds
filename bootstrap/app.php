@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Le tunnel Cloudflare (partager.bat) tourne sur ce même ordinateur : ses en-têtes sont fiables.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->alias(['action' => ActionAutorisee::class]);
         $middleware->redirectGuestsTo(fn () => route('connexion'));
         $middleware->redirectUsersTo(fn () => route('application'));
