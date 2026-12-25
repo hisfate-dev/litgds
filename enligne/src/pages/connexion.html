@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · LitGDS</title>
+    <meta name="description" content="LitGDS : l'état de chaque lit de l'hôpital, partagé entre admissions, soignants et entretien.">
+    <meta name="csrf-token" content="">
+    <meta name="racine" content="">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/connexion.css">    <script>if (localStorage.getItem('litgds.nuit')) document.documentElement.dataset.nuit = '';</script>
+</head>
+<body class="connexion">
+<main class="chambre">
+    <div class="grand-lit">
+        <a class="logo oreiller-page" href="/"><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="1.500" y="1.500" width="21" height="29" rx="5" fill="var(--drap)" stroke="var(--mur)" stroke-width="2.500"/><rect x="6.500" y="5.500" width="11" height="5.500" rx="2" fill="var(--mur)"/><path d="M2.750 14.500h18.500V26a3.500 3.500 0 0 1-3.500 3.500H6.250A3.500 3.500 0 0 1 2.750 26z" fill="var(--vert)"/></svg><span>LitGDS</span>
+</a>
+        <form method="post" action="/connexion" class="drap">
+                        <h1>Connexion</h1>%%erreur%%
+                                    <label class="champ">Adresse e-mail
+                <input type="email" name="email" value="%%email%%" autocomplete="username" required autofocus></label>
+            <label class="champ">Mot de passe
+                <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
+            <button class="btn fort">Se connecter</button>
+        </form>
+                    <div class="couverture-page">
+                <h2>Comptes de démonstration</h2>
+                <p>Choisissez un métier : l'adresse et le mot de passe se remplissent. Vous entrez dans votre propre salle de démonstration ; ce que vous y faites n'est visible que par ceux à qui vous donnez son lien.</p>
+                <div class="comptes">
+                                            <button type="button" data-email="admission@litgds.test">Agent des admissions</button>
+                                            <button type="button" data-email="medecin@litgds.test">Médecin</button>
+                                            <button type="button" data-email="infirmier@litgds.test">Infirmier / cadre de santé</button>
+                                            <button type="button" data-email="entretien@litgds.test">Agent d&#039;entretien</button>
+                                            <button type="button" data-email="admin@litgds.test">Administrateur</button>
+                                    </div>
+            </div>
+            </div>
+</main>
+<script>
+    document.querySelectorAll('[data-email]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelector('[name=email]').value = b.dataset.email;
+        document.querySelector('[name=mot_de_passe]').value = "litgds-2026";
+        document.querySelector('.drap .btn').focus();
+    }));
+</script>
+</body>
+</html>

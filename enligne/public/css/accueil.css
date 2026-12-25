@@ -1,0 +1,65 @@
+.accueil { --marge: clamp(1.1rem, 4.500vw, 4rem); }
+.entete { display: flex; align-items: center; gap: 2rem; padding: 1.1rem var(--marge); }
+.entete nav { display: flex; gap: 1.6rem; margin-left: auto; }
+.entete nav a { text-decoration: none; font-weight: 600; }
+.entete nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+.ouverture { display: flex; flex-direction: column; min-height: calc(100svh - 76px); overflow: hidden; }
+.titre { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 2rem 4rem; align-items: end; padding: clamp(1.5rem, 5vh, 3.5rem) var(--marge) clamp(1.8rem, 5vh, 3.200rem); }
+.titre h1 { font-size: clamp(2.5rem, 5.700vw, 5.400rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; }
+.chapeau { display: grid; gap: 1.2rem; justify-items: start; font-size: 1.12rem; max-width: 27rem; }
+
+/* La salle : un mur, cinq têtes de lit */
+.salle { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; padding: 0 var(--marge); background: var(--sol); border-top: 7px solid var(--mur); }
+.salle li { display: grid; min-width: 0; }
+.salle li + li { border-left: 2px dashed var(--trait); }
+.poste { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; min-width: 0; padding: 1rem .5rem 0; border: 0; background: none; }
+.plaque { display: flex; align-items: baseline; gap: .5rem; padding-bottom: .15rem; border-bottom: 3px solid transparent; font-weight: 650; }
+.plaque .num { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.poste[aria-pressed="true"] .plaque { border-color: var(--mur); }
+.dessin { display: block; width: min(72%, 190px); margin-top: auto; margin-bottom: clamp(1rem, 4vh, 2.200rem); transition: transform .35s cubic-bezier(.2, .8, .3, 1); }
+.poste[aria-pressed="true"] .dessin { transform: translateY(-8px); }
+.legende { padding: 1rem var(--marge); background: var(--mur); color: #fff; font-size: 1.08rem; min-height: 3.700rem; }
+.poste:focus-visible { outline-offset: -6px; }
+
+/* Au chargement, les couvertures se tirent */
+.salle .couverture, .salle .revers, .salle .pli, .salle .corps, .salle .etiquette, .salle .ecrit { animation: border .7s cubic-bezier(.2, .8, .25, 1) both; animation-delay: calc(.12s + var(--i) * .09s); }
+@keyframes border { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-10% 0 0 0); } }
+
+.cycle, .agents, .roles { padding: clamp(3.500rem, 9vw, 7rem) var(--marge); }
+main h2 { font-size: clamp(1.9rem, 3.800vw, 3.300rem); letter-spacing: -.03em; font-weight: 800; }
+.deux { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.500rem 5rem; margin-top: 2.200rem; }
+.deux > p { font-size: 1.15rem; max-width: 30rem; }
+.chemin { counter-reset: e; border-left: 4px solid var(--mur); }
+.chemin li { counter-increment: e; position: relative; display: grid; grid-template-columns: 8.500rem 1fr; gap: 1rem; padding: .75rem 0 .75rem 2rem; }
+.chemin li::before { content: ''; position: absolute; left: -13px; top: 1rem; width: 15px; height: 15px; border-radius: 5px; background: var(--sol); border: 4px solid var(--mur); }
+
+.agents { background: var(--sol); border-block: 7px solid var(--mur); }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 5rem; margin-top: 2.500rem; }
+.paire h3 { font-size: 1.4rem; margin-bottom: .5rem; }
+.note { margin-top: 1.4rem; display: grid; gap: .55rem; }
+.note div { display: grid; grid-template-columns: 11rem 1fr; align-items: center; }
+.note dd { display: flex; align-items: center; height: 2rem; width: calc(var(--p) * 2%); min-width: 3rem; padding-left: .6rem; background: var(--vert); color: #042b29; border-radius: 5px; font-weight: 700; }
+.seuils { margin-top: 1.2rem; }
+.seuils li { display: grid; grid-template-columns: 6rem 1fr; padding: .6rem 0; border-top: 1px solid var(--trait); }
+.regle { margin-top: 2.500rem; font-weight: 650; }
+
+.roles ul { margin-top: 2rem; }
+.roles li { display: grid; grid-template-columns: minmax(9rem, 1fr) 2fr; gap: 1rem; padding: .9rem 0; border-top: 2px solid var(--trait); font-size: clamp(1.05rem, 1.900vw, 1.450rem); }
+.pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.500rem var(--marge); border-top: 2px solid var(--trait); }
+
+@media (max-width: 800px) {
+  .entete nav { display: none; }
+  .entete .btn { margin-left: auto; }
+  .titre { grid-template-columns: 1fr; gap: 1.200rem; }
+  .ouverture { min-height: 0; }
+  .salle { padding: 0; }
+  .poste { padding: .8rem .15rem 0; gap: .9rem; }
+  .plaque { flex-direction: column; align-items: center; gap: .15rem; font-size: .8rem; line-height: 1.1; text-align: center; min-height: 3.900rem; }
+  .plaque .num { font-size: 1.600rem; }
+  .dessin { width: 82%; margin-block: 0 1.600rem; }
+  .deux, .paire { grid-template-columns: 1fr; }
+  .chemin li { grid-template-columns: 1fr; gap: .1rem; padding-left: 1.500rem; }
+  .note div { grid-template-columns: 9.500rem 1fr; }
+  .roles li { grid-template-columns: 1fr; gap: .1rem; }
+}

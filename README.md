@@ -2,8 +2,10 @@
 
 Plateforme de gestion dynamique des lits hospitaliers. **Le bon lit, au bon patient, au bon moment.**
 
-Projet Développement Web – GDS, UM6SS, 2026–2027. SENHAJI Anas et BAYAD Abdalalim.
+Projet Développement Web – GDS, UM6SS, 2026–2027. SENHAJI Anas et BAYAD Abdalalim, filière Génie digital en santé. Encadrante : Pr. MAHDAOUI Mariam.
 Tous les patients et toutes les données sont fictifs.
+
+**Démonstration en ligne : https://litgds.hisfate.workers.dev**
 
 ![Plan des lits](docs/captures/plan.png)
 
@@ -49,6 +51,16 @@ Laravel 12, MySQL, JavaScript sans framework ni étape de compilation.
 | `public/js`, `public/css` | l'interface ; `lit.js` dessine les lits |
 | `tests/Feature` | les tests du parcours |
 | `docs` | rapport, livrables et maquettes |
+
+## Version en ligne
+
+Cloudflare n'exécute ni PHP ni MySQL dans son offre gratuite. Le dossier `enligne/` contient donc la même interface et les mêmes règles, avec un serveur réécrit en JavaScript (Workers et Durable Object SQLite). Chaque visiteur a sa propre salle de démonstration ; « Copier le lien de la salle », dans le menu du compte, permet de la partager entre plusieurs ordinateurs. Une salle est effacée après 30 jours sans connexion.
+
+```
+node enligne/construire.mjs http://127.0.0.1:8000   # reprend l'interface de la version Laravel
+cd enligne && npx wrangler dev                      # essai local
+node enligne/essais.mjs http://localhost:8787       # les règles du parcours
+```
 
 ## API
 

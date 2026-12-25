@@ -19,7 +19,7 @@ export const Livrable_1_Sujet_et_perimetre = (o) => ({
   sous: 'Version restructurée, décembre 2026',
   corps: `
   <h2 class="saut">1. Binôme</h2>
-  <table><tr><th>Nom</th><th>Prénom</th><th>Groupe</th></tr><tr><td>SENHAJI</td><td>Anas</td><td>${o.groupe}</td></tr><tr><td>BAYAD</td><td>Abdalalim</td><td>${o.groupe}</td></tr></table>
+  <table><tr><th>Nom</th><th>Prénom</th><th>Filière</th></tr><tr><td>SENHAJI</td><td>Anas</td><td>${o.filiere}</td></tr><tr><td>BAYAD</td><td>Abdalalim</td><td>${o.filiere}</td></tr></table>
   <h2>2. Titre du projet</h2>
   <p><b>LitGDS, plateforme de gestion dynamique des lits hospitaliers.</b> C'est un sujet proposé par le binôme, lié à la santé digitale. Il ne figure pas dans la liste.</p>
   <h2>3. Contexte et problématique</h2>
@@ -50,7 +50,7 @@ export const Livrable_2_Conception_legere = (o) => ({
   sous: 'Version restructurée, décembre 2026',
   corps: `
   <h2 class="saut">1. Binôme</h2>
-  <table><tr><th>Nom</th><th>Prénom</th><th>Groupe</th></tr><tr><td>SENHAJI</td><td>Anas</td><td>${o.groupe}</td></tr><tr><td>BAYAD</td><td>Abdalalim</td><td>${o.groupe}</td></tr></table>
+  <table><tr><th>Nom</th><th>Prénom</th><th>Filière</th></tr><tr><td>SENHAJI</td><td>Anas</td><td>${o.filiere}</td></tr><tr><td>BAYAD</td><td>Abdalalim</td><td>${o.filiere}</td></tr></table>
   <h2>2. Titre et objectif</h2>
   <p><b>LitGDS, plateforme de gestion dynamique des lits hospitaliers.</b> Son objectif est de donner aux admissions, aux soignants et à l'entretien une vue commune et à jour des lits, pour attribuer le bon lit, au bon patient, au bon moment.</p>
   <h3>Le cycle du lit</h3>
@@ -88,8 +88,9 @@ export const Livrable_3_Rapport_final = (o) => ({
   corps: `
   <h2 class="saut">Sommaire</h2>
   <ol class="sommaire">${['Le sujet traité', 'Les objectifs', 'Les fonctionnalités développées', 'Les principales interfaces', "L'architecture", 'La base de données', "L'API", 'Les deux agents', 'La sécurité', 'Les tests', 'Les difficultés rencontrées', 'Les améliorations possibles', 'Conclusion'].map((t, i) => `<li>${i + 1}. ${t}</li>`).join('')}</ol>
-  <p style="margin-top:6mm"><b>Dépôt GitHub :</b> ${o.github}</p>
+  <p style="margin-top:6mm"><b>Dépôt GitHub :</b> ${o.github}<br><b>Démonstration en ligne :</b> ${o.site}</p>
   <p><b>En bref.</b> LitGDS est une application web qui suit les 88 lits d'un hôpital de démonstration. Elle recommande un lit pour chaque patient, empêche la double attribution et prévient l'entretien dès qu'un lit se vide. Elle est développée avec Laravel, MySQL et JavaScript.</p>
+  <p><b>Version en ligne.</b> L'hébergement gratuit de Cloudflare n'exécute ni PHP ni MySQL. Le site public garde donc la même interface et les mêmes règles, avec un serveur réécrit en JavaScript (dossier <code>enligne/</code>). La version Laravel et MySQL reste celle du livrable.</p>
 
   <h2 class="saut">1. Le sujet traité</h2>
   <p>Un lit d'hôpital passe entre plusieurs mains : les admissions le demandent, un soignant l'attribue, l'entretien le remet en état. Quand l'information circule par téléphone ou sur papier, un lit propre peut rester vide sans que personne ne le sache, et un même lit peut être promis à deux patients.</p>
