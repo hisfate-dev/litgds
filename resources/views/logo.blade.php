@@ -1,0 +1,1 @@
+<svg viewBox="0 0 24 32" aria-hidden="true"><rect x="1.500" y="1.500" width="21" height="29" rx="5" fill="var(--drap)" stroke="var(--mur)" stroke-width="2.500"/><rect x="6.500" y="5.500" width="11" height="5.500" rx="2" fill="var(--mur)"/><path d="M2.750 14.500h18.500V26a3.500 3.500 0 0 1-3.500 3.500H6.250A3.500 3.500 0 0 1 2.750 26z" fill="var(--vert)"/></svg><span>LitGDS</span>

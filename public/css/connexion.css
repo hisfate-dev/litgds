@@ -1,0 +1,12 @@
+/* La page de connexion est elle-même un lit : l'oreiller, le drap, la couverture */
+.chambre { min-height: 100svh; display: grid; place-items: center; padding: 1.5rem 1rem; }
+.grand-lit { width: min(100%, 430px); background: var(--sol); border: 3px solid var(--mur); border-top-width: 14px; border-radius: 20px; overflow: hidden; }
+.oreiller-page { display: flex; justify-content: center; width: 62%; margin: 1.6rem auto 0; padding: 1rem; border: 2px solid var(--mur); border-radius: 18px; background: var(--drap); color: #043a38; font-size: 1.6rem; }
+.drap { display: grid; gap: 1rem; padding: 1.8rem 1.8rem 2rem; }
+.drap h1 { font-size: 1.7rem; }
+.couverture-page { padding: 1.4rem 1.8rem 1.8rem; background: var(--vert); color: #032826; border-top: 14px solid var(--couloir); }
+.couverture-page h2 { font-size: 1.1rem; }
+.couverture-page p { font-size: .95rem; margin: .2rem 0 .9rem; }
+.comptes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.comptes button { min-height: 40px; padding: .3rem .8rem; border: 0; border-radius: 8px; background: #fff; color: #043a38; font-weight: 650; font-size: .93rem; }
+.comptes button:hover { background: #d2f0e7; }

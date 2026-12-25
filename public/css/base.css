@@ -1,0 +1,101 @@
+/* LitGDS — jetons, literie et éléments communs à toutes les pages */
+
+@font-face { font-family: 'Atkinson'; src: url('../polices/atkinson-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson Mono'; src: url('../polices/atkinson-mono.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --fond: #e6efec;
+  --couloir: #d3e2dd;
+  --sol: #fbfdfc;
+  --encre: #043a38;
+  --encre-2: #45625f;
+  --mur: #043a38;
+  --trait: #bfd2cc;
+  --plein: #043a38;        /* bouton principal */
+  --sur-plein: #ffffff;
+
+  --vert: #11a084;   --vert-t: #0a6b58;   --vert-p: #d2f0e7;
+  --bleu: #4a86e8;   --bleu-t: #2455a8;   --bleu-p: #dfe9fc;
+  --corail: #ee6c5f; --corail-t: #ad3227; --corail-p: #fde3df;
+  --ambre: #e0a93b;  --ambre-t: #7c5400;  --ambre-p: #faebc8;
+
+  --drap: #ffffff;
+  --matelas: #f3f6f4;
+  --lit-trait: #043a38;
+  --rayon: 10px;
+  --texte: 'Atkinson', system-ui, sans-serif;
+  --chiffres: 'Atkinson Mono', ui-monospace, monospace;
+}
+:root[data-nuit] {
+  color-scheme: dark;
+  --fond: #052726; --couloir: #0a3634; --sol: #0d403d; --encre: #e4f1ed; --encre-2: #a5c3bd;
+  --mur: #6fa39a; --trait: #24605b; --plein: #34d1ab; --sur-plein: #042b29;
+  --vert-t: #6fe0c3; --vert-p: #0f5247; --bleu-t: #a9c7ff; --bleu-p: #1c4270;
+  --corail-t: #ffb3aa; --corail-p: #63302d; --ambre-t: #f5d083; --ambre-p: #55430f;
+  --drap: #e9f2ef; --matelas: #c9dad5; --lit-trait: #021c1b;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 400 16px/1.5 var(--texte); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { line-height: 1.12; font-weight: 700; text-wrap: balance; letter-spacing: -.015em; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.num { font-family: var(--chiffres); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.3rem; letter-spacing: -.03em; text-decoration: none; }
+.logo svg { height: 1.55em; width: auto; }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: .5rem 1.05rem; border: 1.5px solid var(--encre);
+  border-radius: var(--rayon); background: transparent; font-weight: 650; line-height: 1.15; text-decoration: none; transition: background .15s, color .15s; }
+.btn:hover { background: var(--couloir); }
+.btn.fort { background: var(--plein); border-color: var(--plein); color: var(--sur-plein); }
+.btn.fort:hover { background: color-mix(in srgb, var(--plein) 86%, var(--vert)); }
+.btn.petit { min-height: 36px; padding: .3rem .75rem; font-size: .92rem; }
+.btn.discret { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; padding-inline: .5rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* Champs */
+.champ { display: grid; gap: .3rem; font-weight: 650; font-size: .95rem; }
+.champ input, .champ select, .saisie { width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1.5px solid var(--trait); border-radius: var(--rayon); background: var(--sol); font-weight: 400; font-size: 1rem; }
+.champ input:hover, .champ select:hover, .saisie:hover { border-color: var(--encre-2); }
+.erreur { color: var(--corail-t); font-weight: 600; }
+
+/* La literie */
+.lit { display: block; width: 100%; height: auto; overflow: visible; }
+.lit .matelas { fill: var(--matelas); }
+.lit .cadre { fill: none; stroke: var(--lit-trait); stroke-width: 2.4; }
+.lit .tete-de-lit { fill: var(--lit-trait); }
+.lit .oreiller { fill: var(--drap); stroke: var(--lit-trait); stroke-width: 1.6; }
+.lit .revers { fill: var(--drap); }
+.lit .pli { fill: none; stroke: var(--lit-trait); stroke-width: 1.5; stroke-linecap: round; opacity: .45; }
+.lit .tete { fill: #043a38; }
+.lit .etiquette { fill: #fff; stroke: #043a38; stroke-width: 1.6; }
+.lit .ecrit { stroke: #043a38; stroke-width: 1.8; stroke-linecap: round; }
+.lit .corps { fill: none; stroke: #043a38; stroke-width: 2; stroke-linecap: round; opacity: .32; }
+.lit-dispo .couverture { fill: var(--vert); }
+.lit-reserve .couverture { fill: var(--bleu); }
+.lit-occupe .couverture { fill: var(--corail); }
+.lit-sale .couverture { fill: var(--ambre); }
+.lit-menage .rayures { stroke: var(--ambre); stroke-width: 5; opacity: .75; }
+.lit-menage .mousse { fill: #fff; stroke: #043a38; stroke-width: 1.6; }
+.lit-menage .reflet { fill: none; stroke: #043a38; stroke-width: 1.4; stroke-linecap: round; }
+
+/* Étiquette d'état : toujours un mot, jamais une couleur seule */
+.etat { display: inline-block; padding: .1rem .55rem; border-radius: 5px; font-weight: 650; font-size: .88rem; white-space: nowrap; }
+.etat.dispo { background: var(--vert-p); color: var(--vert-t); }
+.etat.reserve { background: var(--bleu-p); color: var(--bleu-t); }
+.etat.occupe, .etat.urgente { background: var(--corail-p); color: var(--corail-t); }
+.etat.sale, .etat.menage, .etat.haute { background: var(--ambre-p); color: var(--ambre-t); }
+.etat.normale { background: var(--couloir); color: var(--encre); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
