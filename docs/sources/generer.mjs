@@ -13,7 +13,7 @@ const lien = (u, t) => (u ? `<a href="${u}">${u}</a>` : manque(t));
 const [figma] = process.argv.slice(2);
 const css = readFileSync(`${ici}../../public/css/base.css`, 'utf8').replace(/@font-face[^}]*}/g, '').match(/:root \{[^}]*}|\.lit[^{]*\{[^}]*}/g).join('\n');
 const outils = {
-  filiere: 'Génie digital en santé', figma: lien(figma, 'lien à coller après import des maquettes'), github: lien('https://github.com/hisfate-dev/litgds'), site: lien('https://litgds.hisfate.workers.dev'),
+  filiere: 'Génie digital en santé', figma: lien(figma || 'https://www.figma.com/design/hI1OFMKwnqv7ieOedKrt0Y'), github: lien('https://github.com/hisfate-dev/litgds'), site: lien('https://litgds.hisfate.workers.dev'),
   lit: brut, mcd, architecture, cycle: () => cycle(brut),
   image: (n, l) => `<figure><img src="../captures/${n}.png"><figcaption>${l}</figcaption></figure>`,
   duo: (n, l) => `<figure><div class="duo"><img src="../captures/${n}.png"><img src="../captures/${n}-mobile.png"></div><figcaption>${l}</figcaption></figure>`,
