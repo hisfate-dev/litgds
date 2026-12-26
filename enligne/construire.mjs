@@ -13,7 +13,7 @@ for (const d of ['css', 'js', 'polices', 'favicon.svg']) {
   cpSync(`${ici}../public/${d}`, `${ici}public/${d}`, { recursive: true });
 }
 cpSync(`${ici}salle_client.js`, `${ici}public/js/salle.js`);
-mkdirSync(`${ici}src/pages`, { recursive: true });
+mkdirSync(`${ici}public/pages`, { recursive: true });
 
 let biscuits = '';
 const lire = async (chemin, options = {}) => {
@@ -34,18 +34,18 @@ writeFileSync(`${ici}public/index.html`, changer(accueil, [
 
 const connexion = await lire('/connexion');
 const jeton = connexion.match(/name="_token" value="([^"]+)"/)[1];
-writeFileSync(`${ici}src/pages/connexion.html`, changer(connexion, [
+writeFileSync(`${ici}public/pages/connexion.html`, changer(connexion, [
   [/<input type="hidden" name="_token"[^>]*>/g, ''], [jeton, ''], ['href=""', 'href="/"'], ['<h1>Connexion</h1>', '<h1>Connexion</h1>%%erreur%%'], ['name="email" value=""', 'name="email" value="%%email%%"']]));
 
 const famille = await lire('/famille');
-writeFileSync(`${ici}src/pages/famille.html`, changer(famille, [[/content="[A-Za-z0-9]{40}"/g, 'content=""'], ['href=""', 'href="/"']]));
+writeFileSync(`${ici}public/pages/famille.html`, changer(famille, [[/content="[A-Za-z0-9]{40}"/g, 'content=""'], ['href=""', 'href="/"']]));
 
 await lire('/connexion', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ _token: jeton, email: 'admin@litgds.local', mot_de_passe: 'litgds-2026' }) });
 const application = await lire('/application');
-writeFileSync(`${ici}src/pages/application.html`, changer(application, [
+writeFileSync(`${ici}public/pages/application.html`, changer(application, [
   [/<input type="hidden" name="_token"[^>]*>/g, ''], [/name="csrf-token" content="[^"]*"/g, 'name="csrf-token" content="%%csrf%%"'],
   ['Leila Mansouri', '%%nom%%'], [/(<br>)Administrateur/g, '$1%%role%%'], ['>LM<', '>%%initiales%%<'],
   [/(<script id="contexte" type="application\/json">)[^<]*/g, '$1%%contexte%%'],
   ['<button type="button" id="nuit">Mode nuit</button>', '<button type="button" id="nuit">Mode nuit</button>\n            <button type="button" id="partager" %%admin%%>Copier le lien de la salle</button>\n            <form method="post" action="/recommencer" id="recommencer" %%admin%%><button>Remettre la salle à zéro</button></form>'],
   ['</body>', '<script type="module" src="/js/salle.js"></script>\n</body>']]));
-console.log('Interface reprise dans enligne/public et enligne/src/pages.');
+console.log('Interface reprise dans enligne/public et enligne/public/pages.');

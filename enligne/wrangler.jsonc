@@ -4,7 +4,6 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/", "/relais", "/api/*", "/connexion", "/application", "/deconnexion", "/recommencer", "/famille", "/famille/*"] },
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "durable_objects": { "bindings": [{ "name": "SALLES", "class_name": "Salle" }, { "name": "RELAIS", "class_name": "Relais" }, { "name": "ANNUAIRE", "class_name": "Annuaire" }] },
   // Empreinte de la clé qui autorise partager.bat à relier son tunnel (la clé est dans storage/app/partage.cle, hors du dépôt)
   "vars": { "CLE_RELAIS_SHA256": "0033bb0e373dfdc416445f46ac68ade826dfc2685a14a9510c4f8705725cffdc" },

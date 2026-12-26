@@ -1,14 +1,12 @@
 /* Entrée du site : pages, connexion, et passage des appels de l'API à la salle du visiteur. */
 import { ROLES, droits } from './regles.js';
-import pageConnexion from './pages/connexion.html';
-import pageApplication from './pages/application.html';
-import pageFamille from './pages/famille.html';
 export { Salle } from './salle.js';
 export { Annuaire } from './annuaire.js';
 
 const ID = /^[a-f0-9]{24}$/;
 const h = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const remplir = (page, valeurs) => page.replace(/%%(\w+)%%/g, (_, c) => valeurs[c] ?? '');
+/** Page de public/pages, avec ses %%valeurs%% remplies. */
+const page = async (env, nom, valeurs = {}) => (await (await env.ASSETS.fetch(`https://litgds/pages/${nom}`)).text()).replace(/%%(\w+)%%/g, (_, c) => valeurs[c] ?? '');
 const ENTETES = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -44,18 +42,18 @@ export default {
       // Un lien partagé fait entrer dans la salle d'un collègue.
       if (partagee) return aller('/connexion', [cookie('salle', partagee, url, MOIS), cookie('session', '', url, 0)]);
       if (salleId && jeton && (await salle(salleId).qui(jeton))) return aller('/application');
-      return html(remplir(pageConnexion, {}));
+      return html(await page(env, 'connexion'));
     }
     if (url.pathname === '/connexion' && methode === 'POST') {
       const f = await request.formData();
       const { success } = await env.LIMITE.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'local' });
-      if (!success) return html(remplir(pageConnexion, { erreur: '<p class="erreur" role="alert">Trop de connexions en même temps. Réessayez dans une minute.</p>' }), 429);
+      if (!success) return html(await page(env, 'connexion', { erreur: '<p class="erreur" role="alert">Trop de connexions en même temps. Réessayez dans une minute.</p>' }), 429);
       const id = salleId ?? [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
       const r = await salle(id).connecter(String(f.get('email') ?? ''), String(f.get('mot_de_passe') ?? ''));
-      if (r.erreur) return html(remplir(pageConnexion, { erreur: `<p class="erreur" role="alert">${h(r.erreur)}</p>`, email: h(f.get('email')) }), 422);
+      if (r.erreur) return html(await page(env, 'connexion', { erreur: `<p class="erreur" role="alert">${h(r.erreur)}</p>`, email: h(f.get('email')) }), 422);
       return aller('/application', [cookie('salle', id, url, MOIS), cookie('session', r.jeton, url, 8 * 3600)]);
     }
-    if (url.pathname === '/famille' && methode === 'GET') return html(pageFamille);
+    if (url.pathname === '/famille' && methode === 'GET') return html(await page(env, 'famille'));
     if (url.pathname === '/famille/infos' && methode === 'GET') {
       const { success } = await env.LIMITE.limit({ key: `famille ${request.headers.get('CF-Connecting-IP') ?? 'local'}` });
       if (!success) return json({ message: 'Trop d\'essais. Réessayez dans une minute.' }, 429);
@@ -68,7 +66,7 @@ export default {
       if (partagee && partagee !== salleId) return aller(`/connexion?salle=${partagee}`);
       const u = salleId && jeton && (await salle(salleId).qui(jeton));
       if (!u) return aller('/connexion');
-      return html(remplir(pageApplication, { csrf: u.csrf, nom: h(`${u.prenom} ${u.nom}`), role: h(ROLES[u.role]), initiales: h(u.prenom[0] + u.nom[0]), admin: u.role === 'ADMIN' ? '' : 'hidden',
+      return html(await page(env, 'application', { csrf: u.csrf, nom: h(`${u.prenom} ${u.nom}`), role: h(ROLES[u.role]), initiales: h(u.prenom[0] + u.nom[0]), admin: u.role === 'ADMIN' ? '' : 'hidden',
         contexte: JSON.stringify({ id: u.id, droits: droits(u.role), role: u.role, salle: salleId }) }));
     }
     if (url.pathname === '/deconnexion' && methode === 'POST') {

@@ -13,7 +13,7 @@ class ConnexionController extends Controller
     {
         // Les comptes de présentation ne sont affichés que sur une installation locale.
         $comptes = app()->isLocal()
-            ? Utilisateur::where('email', 'like', '%@litgds.local')->where('actif', true)->orderBy('id')->get()->unique('role_id')
+            ? Utilisateur::where('email', 'like', '%@litgds.local')->where('actif', true)->orderBy('id')->get()->unique('role_id')->sortBy('role_id')
             : collect();
 
         return view('connexion', compact('comptes'));
