@@ -1,9 +1,10 @@
 /* Illustrations de la présentation, dessinées avec les lits de l'application. Usage : node dessins.mjs dossier */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dessinLit, ORDRE } from '../../public/js/lit.js';
+import { dessinLit, ORDRE as ETATS } from '../../public/js/lit.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const sortie = process.argv[2];
+const ORDRE = ETATS.filter((e) => e !== 'HORS_SERVICE');        // le cycle : la panne est à part
 const css = readFileSync(new URL('../../public/css/base.css', import.meta.url), 'utf8').replace(/@font-face[^}]*}/g, '').match(/:root \{[^}]*}|\.lit[^{]*\{[^}]*}/g).join('\n');
 const E = '#043a38', F = '#e6efec', K = '#d3e2dd', V = '#11a084', B = '#4a86e8', C = '#ee6c5f', A = '#e0a93b', W = '#fbfdfc';
 const lit = (etat, x, y, w, plus = '') => dessinLit(etat).replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.7}" style="width:${w}px;height:${w * 1.7}px" ${plus} `);
@@ -22,6 +23,19 @@ const dessins = {
     return page(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${K}" stroke-width="86"/>`
       + [0, 1, 2, 3, 4].map((i) => { const a = -90 + 72 * i + 21, b = a + 29, [x, y] = pt(cx, cy, r, b + 4); return `<path d="${arc(cx, cy, r, a, b)}" fill="none" stroke="${coul[i]}" stroke-width="16" stroke-linecap="round"/>${fleche(x, y, b + 92, coul[i], 24)}`; }).join('')
       + ORDRE.map((e, i) => { const [x, y] = pt(cx, cy, r, -90 + 72 * i); return `<rect x="${x - 72}" y="${y - 104}" width="144" height="208" rx="26" fill="${F}"/>` + lit(e, x - 53, y - 90, 106); }).join(''));
+  })(),
+  parcours: (() => {
+    const xs = [250, 690, 1130, 1570], y1 = 420, y2 = 790, route = `M60 ${y1}H${xs[3]}C1890 ${y1} 1890 ${y2} ${xs[3]} ${y2}H330`;
+    let s = `<path d="${route}" fill="none" stroke="${K}" stroke-width="92" stroke-linecap="round"/><path d="${route}" fill="none" stroke="${C}" stroke-width="7" stroke-dasharray="4 22" stroke-linecap="round"/>`;
+    const rond = (x, y, c, dedans) => `<circle cx="${x}" cy="${y}" r="80" fill="#fff" stroke="${c}" stroke-width="10"/><g transform="translate(${x} ${y})" fill="none" stroke="${E}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${dedans}</g>`;
+    const feuille = (c) => `<rect x="-29" y="-38" width="58" height="76" rx="8"/><path d="M-14 -16H14M-14 2H14M-14 20H4" stroke="${c}"/>`;
+    s += rond(xs[0], y1, B, `<path d="M-30 40V-40H22V40M-44 40H40"/><circle cx="8" cy="2" r="3" fill="${E}"/><path d="M-68 0H-44M-54 -11L-42 0L-54 11" stroke="${C}"/>`);
+    s += rond(xs[1], y1, C, `<path d="M0 38C-46 8 -46 -34 -18 -34C-6 -34 0 -24 0 -20C0 -24 6 -34 18 -34C46 -34 46 8 0 38z"/><path d="M-30 0H-12L-4 -14L6 14L13 0H30" stroke="${C}"/>`);
+    s += rond(xs[2], y1, B, `<path d="M-26 -38V-14a22 22 0 0 0 44 0V-38M-4 8V18a20 20 0 0 0 40 0V8"/><circle cx="36" cy="-2" r="9" stroke="${B}"/>`);
+    s += rond(xs[3], y1, B, '') + lit('RESERVE', xs[3] - 32, y1 - 55, 64) + rond(xs[3], y2, C, '') + lit('OCCUPE', xs[3] - 32, y2 - 55, 64);
+    s += rond(xs[2], y2, B, feuille(B)) + rond(xs[1], y2, A, '') + lit('A_NETTOYER', xs[1] - 32, y2 - 55, 64);
+    s += `<g transform="translate(${xs[0]} ${y2})"><path d="M-92 -4L0 -84L92 -4V78H-92z" fill="${V}" stroke="${E}" stroke-width="10" stroke-linejoin="round"/><rect x="-22" y="16" width="44" height="62" rx="5" fill="#fff" stroke="${E}" stroke-width="7"/></g>`;
+    return page(s);
   })(),
   service: (() => {
     const L = 425, x0 = 110, mur = `stroke="${E}" stroke-width="10" fill="none" stroke-linecap="square"`;
@@ -71,5 +85,5 @@ const nav = await chromium.launch(), ctx = await nav.newContext({ deviceScaleFac
 const prendre = async (nom, svg, w, h, sombre = '') => { await p.setContent(`<style>${css}.lit{overflow:visible}body{margin:0}${sombre}</style><div id="x" style="width:${w}px;height:${h}px;position:relative">${svg}</div>`); await p.locator('#x').screenshot({ path: `${sortie}/${nom}.png`, omitBackground: true }); };
 const SOMBRE = '.lit .tete-de-lit{fill:#fbfdfc}.lit .cadre{stroke:#fbfdfc}';
 for (const [n, s] of Object.entries(dessins)) await prendre(n, s, 1920, 1080, ['merci', 'horloge'].includes(n) ? SOMBRE : '');
-for (const e of ORDRE) for (const [suf, c] of [['', ''], ['_sombre', SOMBRE]]) await prendre(e + suf, `<div style="padding:4px">${dessinLit(e)}</div>`, 300, 510, c);
+for (const e of ETATS) for (const [suf, c] of [['', ''], ['_sombre', SOMBRE]]) await prendre(e + suf, `<div style="padding:4px">${dessinLit(e)}</div>`, 300, 510, c);
 await nav.close();

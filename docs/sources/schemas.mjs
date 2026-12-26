@@ -48,7 +48,7 @@ export function mcd() {
 
 export function cycle(dessinLit) {
   const etapes = [['DISPONIBLE', 'Disponible', 'Validation', 'médecin, infirmier'], ['RESERVE', 'Réservé', 'Installation', 'admissions, infirmier'],
-    ['OCCUPE', 'Occupé', 'Sortie ou transfert', 'médecin, infirmier'], ['A_NETTOYER', 'À nettoyer', 'Début du nettoyage', 'entretien'], ['EN_NETTOYAGE', 'En nettoyage']];
+    ['OCCUPE', 'Occupé', 'Départ ou transfert', 'infirmier, admissions'], ['A_NETTOYER', 'À nettoyer', 'Début du nettoyage', 'entretien'], ['EN_NETTOYAGE', 'En nettoyage']];
   return `<div class="cycle">${etapes.map(([e, n, a, q]) => `<div class="c-lit">${dessinLit(e)}<b>${n}</b></div>${a ? `<div class="c-pas"><b>${a}</b><small>${q}</small><i></i></div>` : ''}`).join('')}</div>
     <p class="c-retour">Fin du nettoyage (entretien) : le lit redevient disponible</p>
     <p class="c-panne"><span>${dessinLit('HORS_SERVICE')}</span><b>Hors service.</b> Un infirmier ou l'entretien peut retirer un lit vide en cas de panne. Une fois réparé, il passe par le nettoyage avant de resservir.</p>`;
