@@ -53,7 +53,8 @@ class EtatController extends Controller
             'lits' => $lits->map(fn (Lit $l) => self::lit($l, $nominatif))->values(),
             'sejours' => $nominatif ? $sejours->map(fn (Sejour $s) => self::sejour($s, $moi->peut('dossier.soins'))) : [],
             'admissions' => $nominatif ? $admissions->map(fn (Admission $a) => self::admission($a)) : [],
-            'transports' => Transport::with('sejour.patient', 'brancardier')->where(fn ($q) => $q->whereIn('statut', ['DEMANDE', 'EN_COURS'])
+            // Une course nomme un patient : seuls ceux qui le suivent ou le transportent la reçoivent.
+            'transports' => ! $nominatif && ! $moi->peut('transport.faire') ? [] : Transport::with('sejour.patient', 'brancardier')->where(fn ($q) => $q->whereIn('statut', ['DEMANDE', 'EN_COURS'])
                 ->orWhere(fn ($r) => $r->where('statut', 'TERMINE')->where('date_fin', '>=', now()->subHours(12))))
                 ->orderByDesc('urgent')->orderBy('date_demande')->get()->map(fn ($t) => TransportController::ligne($t)),
             'alertes' => array_values(array_filter($veille->alertes($lits, $admissions, $sejours),

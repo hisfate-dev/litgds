@@ -88,7 +88,7 @@ class ActiviteSeeder extends Seeder
 
         if ($etat === 'OCCUPE') {
             // Quelques sorties sont prévues dans les heures qui viennent, dont deux ou trois déjà dépassées.
-            $prevue = now()->addMinutes(mt_rand(1, 100) <= 30 ? mt_rand(-40, 420) : mt_rand(600, 4 * 1440));
+            $prevue = now()->addMinutes(mt_rand(1, 100) <= 12 ? mt_rand(-60, 420) : mt_rand(600, 4 * 1440));
             $this->sejour($lit, $entree, null, $prevue);
             $depuis = $curseur = $entree;
         } elseif ($etat === 'A_NETTOYER' || $etat === 'EN_NETTOYAGE') {

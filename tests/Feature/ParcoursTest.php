@@ -145,7 +145,7 @@ class ParcoursTest extends TestCase
         $this->en('infirmier')->getJson("/api/sejours/$id")->assertOk()->assertJsonPath('patient.allergies', 'Latex');
         $this->en('entretien')->getJson("/api/sejours/$id")->assertForbidden();
         $lit = $this->installer();
-        $e = $this->en('entretien')->getJson('/api/etat')->assertOk()->assertJsonCount(0, 'sejours')->assertJsonCount(0, 'admissions')->json();
+        $e = $this->en('entretien')->getJson('/api/etat')->assertOk()->assertJsonCount(0, 'sejours')->assertJsonCount(0, 'admissions')->assertJsonCount(0, 'transports')->json();
         $this->assertNull(collect($e['lits'])->firstWhere('id', $lit->id)['patient']);
         $this->assertNotContains('Sejour', array_column($e['activite'], 'entite'));
     }

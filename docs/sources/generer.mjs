@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dessinLit as brut, ORDRE } from '../../public/js/lit.js';
-import { mcd, cycle, architecture } from './schemas.mjs';
+import { mcd, cycle, architecture, parcours } from './schemas.mjs';
 import * as contenus from './contenus.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -14,8 +14,8 @@ const [figma] = process.argv.slice(2);
 const css = readFileSync(`${ici}../../public/css/base.css`, 'utf8').replace(/@font-face[^}]*}/g, '').match(/:root \{[^}]*}|\.lit[^{]*\{[^}]*}/g).join('\n');
 const outils = {
   filiere: 'Génie digital en santé', figma: lien(figma || 'https://www.figma.com/design/hI1OFMKwnqv7ieOedKrt0Y'), github: lien('https://github.com/hisfate-dev/litgds'), site: lien('https://litgds.hisfate.workers.dev'),
-  lit: brut, mcd, architecture, cycle: () => cycle(brut),
-  image: (n, l) => `<figure><img src="../captures/${n}.png"><figcaption>${l}</figcaption></figure>`,
+  lit: brut, mcd, parcours, architecture, cycle: () => cycle(brut),
+  image: (n, l) => `<figure class="seule"><img src="../captures/${n}.png"><figcaption>${l}</figcaption></figure>`,
   duo: (n, l) => `<figure><div class="duo"><img src="../captures/${n}.png"><img src="../captures/${n}-mobile.png"></div><figcaption>${l}</figcaption></figure>`,
 };
 const couverture = (titre, sous) => `<section class="couv"><div class="logos"><img src="um6ss.png"><img src="esmise.png"></div>

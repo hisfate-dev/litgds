@@ -78,7 +78,7 @@ export class Lectures extends Parcours {
       lits: lits.map((l) => this.vueLit(l, u)),
       sejours: nominatif ? sejours.map(({ constante, ...s }) => ({ ...s, score: soins ? constante?.score ?? null : null })) : [],
       admissions: nominatif ? vuesDemandes : [],
-      transports: this.tous('transports').filter((t) => ['DEMANDE', 'EN_COURS'].includes(t.statut) || (t.statut === 'TERMINE' && Date.parse(t.date_fin) > recent))
+      transports: !nominatif && !peut(u.role, 'transport.faire') ? [] : this.tous('transports').filter((t) => ['DEMANDE', 'EN_COURS'].includes(t.statut) || (t.statut === 'TERMINE' && Date.parse(t.date_fin) > recent))
         .sort((a, b) => b.urgent - a.urgent || a.date_demande.localeCompare(b.date_demande)).map((t) => this.vueTransport(t)),
       alertes: alertes({ lits, services, demandes: vuesDemandes, sejours, occupationDe }).filter((a) => nominatif || !MEDICALES.includes(a.genre)),
       activite: journal.filter((e) => nominatif || ['Lit', 'Service'].includes(e.entite)).slice(0, 12).map((e) => this.vueJournal(e)),
