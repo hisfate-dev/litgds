@@ -7,6 +7,8 @@ Tous les patients et toutes les données sont fictifs.
 
 **Site : https://litgds.hisfate.workers.dev**
 
+**Maquettes Figma (desktop, mobile et prototype) : https://www.figma.com/design/hI1OFMKwnqv7ieOedKrt0Y/LitGDS---Maquettes**
+
 LitGDS suit chaque patient de son arrivée à son départ, et chaque lit entre deux patients.
 
 ![Plan des lits](docs/captures/plan.png)
