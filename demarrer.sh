@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lance LitGDS sur macOS ou Linux. « ./demarrer.sh neuf » recrée les données de démonstration.
+# Lance LitGDS sur macOS ou Linux. « ./demarrer.sh neuf » recrée les données de départ.
 cd "$(dirname "$0")" || exit 1
 [ -f .env ] || cp .env.example .env
 [ -f vendor/autoload.php ] || composer install --no-interaction || exit 1

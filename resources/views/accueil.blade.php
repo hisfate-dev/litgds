@@ -16,7 +16,7 @@
 <header class="entete">
     <a class="logo" href="{{ route('accueil') }}">@include('logo')</a>
     <nav aria-label="Rubriques">
-        <a href="#cycle">Le cycle</a><a href="#agents">Les agents</a><a href="#roles">Les métiers</a>
+        <a href="#cycle">Le parcours</a><a href="#agents">Les agents</a><a href="#roles">Les métiers</a><a href="{{ route('famille') }}">Espace famille</a>
     </nav>
     <a class="btn fort" href="{{ route('connexion') }}">{{ auth()->check() ? 'Ouvrir le plan' : 'Se connecter' }}</a>
 </header>
@@ -26,7 +26,7 @@
         <div class="titre">
             <h1>Le bon lit,<br>au bon patient,<br>au bon moment.</h1>
             <div class="chapeau">
-                <p>LitGDS montre l'état de chaque lit de l'hôpital aux admissions, aux soignants et à l'entretien. Tous voient la même chose, au même instant.</p>
+                <p>LitGDS suit chaque patient de son arrivée à son départ, et chaque lit entre deux patients. Admissions, soignants, brancardiers et entretien voient la même chose, au même instant.</p>
                 <a class="btn fort" href="{{ route('connexion') }}">Voir les {{ $total }} lits</a>
             </div>
         </div>
@@ -45,16 +45,17 @@
     </section>
 
     <section class="cycle" id="cycle">
-        <h2>Un lit quitté n'est pas un lit libre.</h2>
+        <h2>De la porte d'entrée au retour à la maison.</h2>
         <div class="deux">
-            <p>Entre le départ d'un patient et l'arrivée du suivant, il reste à prévenir l'entretien, nettoyer, puis prévenir les admissions. C'est là que l'information se perd. LitGDS impose un seul chemin, dans un seul sens.</p>
+            <p>Un patient change souvent d'équipe pendant son séjour, et c'est là que l'information se perd. LitGDS garde un seul dossier, une seule étape en cours et une seule équipe attendue. Quand le patient part, son lit n'est pas encore libre : il passe toujours par le nettoyage.</p>
             <ol class="chemin">
-                <li><b>Demande</b> Les admissions décrivent le besoin : service, priorité, isolement, moniteur.</li>
-                <li><b>Proposition</b> L'agent classe les lits prêts et explique chaque note.</li>
-                <li><b>Validation</b> Un soignant choisit. Le lit est réservé dans la même seconde.</li>
-                <li><b>Occupation</b> Le patient est installé, sa sortie est estimée.</li>
-                <li><b>Sortie</b> Le lit passe « à nettoyer », jamais directement « disponible ».</li>
-                <li><b>Nettoyage</b> L'entretien prend la tâche, la termine, et le lit rejoint les lits prêts.</li>
+                <li><b>Arrivée</b> Les admissions ouvrent le dossier, ou retrouvent celui d'une visite passée.</li>
+                <li><b>Tri</b> L'infirmier relève les constantes ; le score de gravité se calcule aussitôt.</li>
+                <li><b>Médecin</b> Il laisse sortir le patient ou décide de l'hospitaliser.</li>
+                <li><b>Lit</b> L'agent classe les lits prêts et explique ses notes. Un soignant choisit.</li>
+                <li><b>Séjour</b> Constantes, traitements, examens, transports et transferts sont suivis au dossier.</li>
+                <li><b>Sortie</b> Le compte rendu, l'ordonnance et les consignes s'impriment.</li>
+                <li><b>Nettoyage</b> L'entretien est prévenu au départ. Les admissions le sont quand le lit est prêt.</li>
             </ol>
         </div>
     </section>
@@ -77,6 +78,7 @@
                 <p>Il compare en continu l'hôpital à des seuils et signale ce qui traîne.</p>
                 <ul class="seuils">
                     <li><b class="num">10 min</b> une demande urgente sans lit</li>
+                    <li><b class="num">score 7</b> un patient qui s'aggrave</li>
                     <li><b class="num">30 min</b> un lit qui attend le nettoyage</li>
                     <li><b class="num">60 min</b> un lit réservé, patient absent</li>
                     <li><b class="num">85 %</b> un service sous tension</li>
@@ -87,13 +89,14 @@
     </section>
 
     <section class="roles" id="roles">
-        <h2>Cinq métiers, un seul plan.</h2>
+        <h2>Six métiers, un seul plan.</h2>
         <ul>
-            <li><b>Admissions</b><span>créent la demande et accueillent le patient</span></li>
-            <li><b>Médecin</b><span>valide un lit, demande un transfert, signe la sortie</span></li>
-            <li><b>Infirmier, cadre</b><span>installe le patient et suit son service</span></li>
-            <li><b>Entretien</b><span>reçoit la tâche dès que le lit se vide</span></li>
-            <li><b>Administrateur</b><span>gère les comptes et relit le journal</span></li>
+            <li><b>Admissions</b><span>accueillent, enregistrent, préparent l'arrivée et le départ</span></li>
+            <li><b>Médecin</b><span>hospitalise, prescrit, décide la sortie</span></li>
+            <li><b>Infirmier, cadre</b><span>trie, surveille, soigne et installe le patient</span></li>
+            <li><b>Brancardier</b><span>reçoit les courses, les plus urgentes d'abord</span></li>
+            <li><b>Entretien</b><span>nettoie les lits quittés et signale les pannes</span></li>
+            <li><b>Administrateur</b><span>déclenche le plan d'afflux, gère les comptes, relit le journal</span></li>
         </ul>
     </section>
 </main>

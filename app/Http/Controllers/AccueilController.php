@@ -10,9 +10,9 @@ class AccueilController extends Controller
     public function __invoke()
     {
         return view('accueil', [
-            'comptes' => Lit::selectRaw('etat, COUNT(*) AS n')->toBase()->groupBy('etat')->pluck('n', 'etat'),
-            'total' => Lit::count(),
-            'services' => Service::count(),
+            'comptes' => Lit::whereRelation('service', 'ouvert', true)->selectRaw('etat, COUNT(*) AS n')->toBase()->groupBy('etat')->pluck('n', 'etat'),
+            'total' => Lit::whereRelation('service', 'ouvert', true)->count(),
+            'services' => Service::where('ouvert', true)->count(),
         ]);
     }
 }

@@ -24,13 +24,14 @@ class JournalEvenement extends Model
         return $this->belongsTo(Utilisateur::class);
     }
 
-    public static function noter(string $type, Model $cible, string $description, ?Utilisateur $par): self
+    public static function noter(string $type, Model $cible, string $description, ?Utilisateur $par, ?int $sejour = null): self
     {
         return self::create([
             'horodatage' => now(),
             'type_action' => $type,
             'entite' => class_basename($cible),
             'entite_id' => $cible->getKey(),
+            'sejour_id' => $sejour ?? ($cible instanceof Sejour ? $cible->id : null),
             'description' => mb_substr($description, 0, 200),
             'utilisateur_id' => $par?->id,
             'role' => $par?->role->code,

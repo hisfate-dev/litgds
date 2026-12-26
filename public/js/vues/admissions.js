@@ -7,7 +7,7 @@ let choisie = null;
 
 export function monter(zone) {
   zone.innerHTML = `<div class="entete-vue"><div><h1>Admissions et transferts</h1><p id="nombre"></p></div>
-    ${peut('admission.creer') ? '<button class="btn fort" data-nouvelle-admission>Nouvelle admission</button>' : ''}</div>
+    ${peut('sejour.creer') ? '<button class="btn fort" data-nouvelle-arrivee>Nouvelle arrivée</button>' : ''}</div>
     <div class="deux-colonnes inverse"><ul class="file" id="file"></ul><section class="panneau" id="detail" aria-live="polite"></section></div>`;
   zone.querySelector('#file').addEventListener('click', (e) => {
     const b = e.target.closest('[data-demande]');

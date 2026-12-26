@@ -1,7 +1,7 @@
 /* Entrée du site : la version Laravel + MySQL quand son tunnel est ouvert, sinon la version JavaScript (worker.js). */
-import secours, { Salle } from './worker.js';
+import secours, { Annuaire, Salle } from './worker.js';
 import { Relais, enregistrer, relayer, tunnel } from './relais.js';
-export { Salle, Relais };
+export { Annuaire, Salle, Relais };
 
 const json = (message, status) => Response.json({ message }, { status, headers: { 'Cache-Control': 'no-store' } });
 

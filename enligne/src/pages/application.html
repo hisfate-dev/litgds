@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>LitGDS · Plan des lits</title>
+    <title>LitGDS · Hôpital</title>
     <meta name="description" content="LitGDS : l'état de chaque lit de l'hôpital, partagé entre admissions, soignants et entretien.">
     <meta name="csrf-token" content="%%csrf%%">
     <meta name="racine" content="">
@@ -18,23 +18,29 @@
 </a>
     <nav id="onglets" aria-label="Pages"></nav>
     <p class="direct" id="direct"><span class="voyant"></span><span id="direct-texte">Connexion…</span></p>
+    <details class="cloche" id="cloche">
+        <summary aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-1.800-2.600V10a5.200 5.200 0 0 0-10.400 0v4.400zM9.800 20h4.400"/></svg><span class="num" hidden></span></summary>
+        <div class="menu"></div>
+    </details>
     <details class="compte">
         <summary><span class="initiales">%%initiales%%</span><span class="qui"><b>%%nom%%</b><br>%%role%%</span></summary>
         <div class="menu">
             <p><b>%%nom%%</b><br>%%role%%</p>
-            <a class="seul-mobile" href="#/rapports">Rapports</a>
-            <a class="seul-mobile" href="#/journal">Journal</a>
-            %%equipe%%            <button type="button" id="nuit">Mode nuit</button>
-            <button type="button" id="partager" data-salle="%%salle%%">Copier le lien de la salle</button>
-            <form method="post" action="/recommencer" id="recommencer"><button>Remettre la salle à zéro</button></form>
+            <div id="autres-pages"></div>
+            <button type="button" id="nuit">Mode nuit</button>
+            <button type="button" id="partager" %%admin%%>Copier le lien de la salle</button>
+            <form method="post" action="/recommencer" id="recommencer" %%admin%%><button>Remettre la salle à zéro</button></form>
             <form method="post" action="/deconnexion"><button>Se déconnecter</button></form>
         </div>
     </details>
 </header>
-<main id="vue" tabindex="-1"><p class="attente">Chargement du plan…</p></main>
+<p id="afflux-actif" class="afflux-actif" hidden></p>
+<main id="vue" tabindex="-1"><p class="attente">Chargement…</p></main>
 <div id="message" role="status" aria-live="polite"></div>
+<div id="bandeaux" role="status" aria-live="polite"></div>
 <dialog id="fiche" class="fiche" aria-label="Fiche du lit"></dialog>
 <dialog id="formulaire" class="feuille" aria-label="Formulaire"></dialog>
+<dialog id="document" class="document" aria-label="Document à imprimer"></dialog>
 <script id="contexte" type="application/json">%%contexte%%</script>
 <script type="module" src="/js/application.js"></script>
 <script type="module" src="/js/salle.js"></script>

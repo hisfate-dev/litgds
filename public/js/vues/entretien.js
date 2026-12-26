@@ -20,5 +20,6 @@ export function dessiner(zone, etat) {
   zone.innerHTML = `<div class="entete-vue"><div><h1>Tournée d'entretien</h1><p>Le lit qui attend depuis le plus longtemps passe en premier.</p></div></div>
     <div class="taches">${colonne('sale', 'À nettoyer', de('A_NETTOYER'), 'Aucun lit à nettoyer.', true)}
     ${colonne('menage', 'En cours', de('EN_NETTOYAGE'), 'Aucun nettoyage en cours.', true)}
-    ${colonne('dispo', 'Prêts, les plus récents', recents, 'Aucun lit prêt.', false)}</div>`;
+    ${colonne('dispo', 'Prêts, les plus récents', recents, 'Aucun lit prêt.', false)}</div>
+    ${de('HORS_SERVICE').length ? `<section class="hors-service"><h2>Hors service</h2><ul>${de('HORS_SERVICE').map((l) => `<li><button class="code" data-lit="${l.id}"><span class="mini">${dessinLit(l.etat)}</span><b class="num">${l.code}</b></button> ${h(service.get(l.service_id).nom)}, depuis ${duree(l.depuis)}</li>`).join('')}</ul></section>` : ''}`;
 }

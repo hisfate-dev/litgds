@@ -8,6 +8,7 @@ use App\Models\Admission;
 use App\Models\JournalEvenement;
 use App\Models\Lit;
 use App\Models\Occupation;
+use App\Models\Panne;
 use App\Models\Proposition;
 use App\Models\TacheNettoyage;
 use App\Models\Utilisateur;
@@ -32,8 +33,8 @@ class CycleDuLit
             ]);
             $admission->load('service', 'patient');
             $quoi = $admission->type === 'TRANSFERT' ? 'Transfert demandé' : 'Admission demandée';
-            JournalEvenement::noter('DEMANDE', $admission, "$quoi n° {$admission->id}, {$admission->service->nom}", $par);
-            $this->agent->proposer($admission);
+            JournalEvenement::noter('DEMANDE', $admission, "$quoi n° {$admission->id}, {$admission->service->nom}", $par, $admission->sejour_id);
+            $this->proposer($admission);
 
             return $admission;
         });
@@ -58,7 +59,7 @@ class CycleDuLit
                 $proposition->update(['statut' => 'VALIDEE', 'valideur_id' => $par->id, 'date_decision' => now()]);
                 $admission->propositions()->where('statut', 'PROPOSEE')->update(['statut' => 'EXPIREE']);
                 $admission->update(['statut' => 'VALIDEE']);
-                JournalEvenement::noter('RESERVATION', $lit, "{$lit->code} réservé pour la demande n° {$admission->id}", $par);
+                JournalEvenement::noter('RESERVATION', $lit, "{$lit->code} réservé pour la demande n° {$admission->id}", $par, $admission->sejour_id);
             });
         } catch (ActionRefusee $e) {
             // La transaction est annulée ; le refus, lui, reste écrit dans le journal.
@@ -69,10 +70,7 @@ class CycleDuLit
             throw $e;
         }
 
-        // Ce lit n'est plus libre : les autres demandes qui l'espéraient reçoivent de nouvelles propositions.
-        Admission::where('statut', 'EN_ATTENTE')->with('service')
-            ->whereHas('propositions', fn ($q) => $q->where('statut', 'PROPOSEE')->where('lit_id', $proposition->lit_id))
-            ->get()->each(fn ($a) => $this->agent->proposer($a));
+        $this->reproposer($proposition->lit_id);
     }
 
     public function refuser(Proposition $proposition, Utilisateur $par): void
@@ -85,8 +83,8 @@ class CycleDuLit
             }
             $proposition->update(['statut' => 'REFUSEE', 'valideur_id' => $par->id, 'date_decision' => now()]);
             $lit = $proposition->lit;
-            JournalEvenement::noter('PROPOSITION_REFUSEE', $lit, "{$lit->code} refusé pour la demande n° {$admission->id}", $par);
-            $this->agent->proposer($admission);
+            JournalEvenement::noter('PROPOSITION_REFUSEE', $lit, "{$lit->code} refusé pour la demande n° {$admission->id}", $par, $admission->sejour_id);
+            $this->proposer($admission);
         });
     }
 
@@ -100,7 +98,7 @@ class CycleDuLit
             // Une nouvelle recherche redonne leur chance aux lits refusés.
             $admission->propositions()->where('statut', 'REFUSEE')->update(['statut' => 'EXPIREE']);
             $n = $this->agent->proposer($admission)->count();
-            JournalEvenement::noter('RECHERCHE', $admission, "Demande n° {$admission->id} : $n lit(s) proposé(s)", $par);
+            JournalEvenement::noter('RECHERCHE', $admission, "Demande n° {$admission->id} : $n lit(s) proposé(s)", $par, $admission->sejour_id);
         });
     }
 
@@ -113,7 +111,10 @@ class CycleDuLit
             }
             $admission->propositions()->where('statut', 'PROPOSEE')->update(['statut' => 'EXPIREE']);
             $admission->update(['statut' => 'ANNULEE']);
-            JournalEvenement::noter('ANNULATION', $admission, "Demande n° {$admission->id} annulée", $par);
+            JournalEvenement::noter('ANNULATION', $admission, "Demande n° {$admission->id} annulée", $par, $admission->sejour_id);
+            if ($admission->type === 'ENTREE') {
+                $admission->sejour->update(['etape' => 'TRIE']);      // le médecin décide de nouveau
+            }
         });
     }
 
@@ -135,7 +136,10 @@ class CycleDuLit
                 'date_entree' => now(), 'sortie_prevue' => $sortiePrevue,
             ]);
             $admission->update(['statut' => 'PLACEE']);
-            JournalEvenement::noter('INSTALLATION', $lit, "Patient installé en {$lit->code}", $par);
+            JournalEvenement::noter('INSTALLATION', $lit, "Patient installé en {$lit->code}", $par, $admission->sejour_id);
+            if ($admission->sejour->etape === 'LIT_DEMANDE') {
+                $admission->sejour->update(['etape' => 'HOSPITALISE', 'date_installation' => now()]);
+            }
 
             if ($ancienne) {
                 $this->liberer($verrous[$ancienne->lit_id], $ancienne, $par, "transfert vers {$lit->code}");
@@ -152,8 +156,8 @@ class CycleDuLit
             $this->passer($lit, EtatLit::Disponible);
             $proposition->update(['statut' => 'EXPIREE']);
             $admission->update(['statut' => 'EN_ATTENTE']);
-            JournalEvenement::noter('RESERVATION_ANNULEE', $lit, "Réservation de {$lit->code} annulée", $par);
-            $this->agent->proposer($admission);
+            JournalEvenement::noter('RESERVATION_ANNULEE', $lit, "Réservation de {$lit->code} annulée", $par, $admission->sejour_id);
+            $this->proposer($admission);
         });
     }
 
@@ -174,7 +178,7 @@ class CycleDuLit
                 }
                 $t->propositions()->where('statut', 'PROPOSEE')->update(['statut' => 'EXPIREE']);
                 $t->update(['statut' => 'ANNULEE']);
-                JournalEvenement::noter('ANNULATION', $t, "Demande n° {$t->id} annulée : patient sorti", $par);
+                JournalEvenement::noter('ANNULATION', $t, "Demande n° {$t->id} annulée : patient sorti", $par, $t->sejour_id);
             }
 
             $this->liberer($lit, $occupation, $par, 'sortie du patient');
@@ -188,11 +192,14 @@ class CycleDuLit
             $occupation = $lit->occupationEnCours()->with('admission')->first()
                 ?? throw new ActionRefusee("Aucun patient dans le lit {$lit->code}.");
             $patient = $occupation->admission->patient_id;
+            if ($occupation->admission->sejour->etape === 'SORTIE_DECIDEE') {
+                throw new ActionRefusee('La sortie de ce patient est déjà décidée.');
+            }
             if (Admission::where('patient_id', $patient)->whereIn('statut', ['EN_ATTENTE', 'VALIDEE'])->exists()) {
                 throw new ActionRefusee('Un transfert est déjà demandé pour ce patient.');
             }
 
-            return $this->demander($donnees + ['type' => 'TRANSFERT', 'patient_id' => $patient], $par);
+            return $this->demander($donnees + ['type' => 'TRANSFERT', 'patient_id' => $patient, 'sejour_id' => $occupation->admission->sejour_id], $par);
         });
     }
 
@@ -215,10 +222,60 @@ class CycleDuLit
             JournalEvenement::noter('NETTOYAGE_FIN', $lit, "{$lit->code} propre et disponible", $par);
         });
 
-        // Un lit vient de se libérer : les demandes restées sans proposition retentent leur chance.
+        // Le lit prêt est comparé à toutes les demandes en attente. S'il devient le meilleur choix, l'équipe est prévenue.
+        foreach (Admission::where('statut', 'EN_ATTENTE')->with('service')->orderBy('date_demande')->get() as $a) {
+            $premier = $this->agent->proposer($a)->first();
+            if ($premier?->lit_id === $lit->id) {
+                JournalEvenement::noter('LIT_PRET', $a, "{$lit->code} est prêt pour la demande n° {$a->id}", $par, $a->sejour_id);
+            }
+        }
+    }
+
+    /** Un lit en panne ne peut plus être proposé : DISPONIBLE ou A_NETTOYER → HORS_SERVICE. */
+    public function declarerPanne(Lit $lit, string $motif, Utilisateur $par): void
+    {
+        $this->atomique(function () use ($lit, $motif, $par) {
+            $lit = $this->verrouiller($lit->id);
+            $this->passer($lit, EtatLit::HorsService);
+            Panne::create(['lit_id' => $lit->id, 'utilisateur_id' => $par->id, 'motif' => $motif, 'date_debut' => now()]);
+            JournalEvenement::noter('PANNE', $lit, "{$lit->code} hors service : $motif", $par);
+        });
+        $this->reproposer($lit->id);
+    }
+
+    /** Lit réparé : il passe par le nettoyage avant de resservir. */
+    public function terminerPanne(Lit $lit, Utilisateur $par): void
+    {
+        $this->atomique(function () use ($lit, $par) {
+            $lit = $this->verrouiller($lit->id);
+            $this->passer($lit, EtatLit::ANettoyer);
+            $lit->panneEnCours()->update(['date_fin' => now()]);
+            if (! $lit->tacheEnCours()->exists()) {
+                TacheNettoyage::create(['lit_id' => $lit->id, 'statut' => 'A_FAIRE', 'date_creation' => now()]);
+            }
+            JournalEvenement::noter('PANNE_FIN', $lit, "{$lit->code} réparé, à nettoyer", $par);
+        });
+    }
+
+    /** Les lits proposables ont changé d'un coup : toutes les demandes en attente sont recalculées. */
+    public function relancerTout(): void
+    {
+        Admission::where('statut', 'EN_ATTENTE')->with('service')->orderBy('date_demande')->get()->each(fn ($a) => $this->agent->proposer($a));
+    }
+
+    /** Ce lit n'est plus libre : les demandes en attente qui l'espéraient reçoivent de nouvelles propositions. */
+    private function reproposer(int $litId): void
+    {
         Admission::where('statut', 'EN_ATTENTE')->with('service')
-            ->whereDoesntHave('propositions', fn ($q) => $q->where('statut', 'PROPOSEE'))
-            ->get()->each(fn ($a) => $this->agent->proposer($a));
+            ->whereHas('propositions', fn ($q) => $q->where('statut', 'PROPOSEE')->where('lit_id', $litId))
+            ->get()->each(fn ($a) => $this->proposer($a));
+    }
+
+    private function proposer(Admission $a): void
+    {
+        if ($this->agent->proposer($a)->isEmpty()) {
+            JournalEvenement::noter('SANS_LIT', $a, "Aucun lit prêt pour la demande n° {$a->id}, {$a->service->nom}", null, $a->sejour_id);
+        }
     }
 
     /** Transaction rejouée jusqu'à trois fois si MySQL signale un interblocage. */
@@ -246,7 +303,7 @@ class CycleDuLit
         $occupation->update(['date_sortie' => now()]);
         $occupation->admission->update(['statut' => 'TERMINEE']);
         TacheNettoyage::create(['lit_id' => $lit->id, 'occupation_id' => $occupation->id, 'statut' => 'A_FAIRE', 'date_creation' => now()]);
-        JournalEvenement::noter('SORTIE', $lit, "{$lit->code} à nettoyer : $raison", $par);
+        JournalEvenement::noter('SORTIE', $lit, "{$lit->code} à nettoyer : $raison", $par, $occupation->admission->sejour_id);
     }
 
     /** @return array{Admission, Proposition} */

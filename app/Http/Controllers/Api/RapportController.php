@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lit;
 use App\Models\Occupation;
 use App\Models\Proposition;
+use App\Models\Sejour;
 use App\Models\Service;
 use App\Services\AgentVeille;
 
@@ -14,7 +15,8 @@ class RapportController extends Controller
 {
     public function __invoke(AgentVeille $veille)
     {
-        $total = max(1, Lit::count());
+        $ouverts = Service::where('ouvert', true)->pluck('id');
+        $total = max(1, Lit::whereIn('service_id', $ouverts)->count());
 
         $jours = collect(range(6, 0))->map(function (int $j) use ($total) {
             $t = $j === 0 ? now() : now()->subDays($j)->setTime(12, 0);
@@ -31,7 +33,12 @@ class RapportController extends Controller
         $sejour = Occupation::whereNotNull('date_sortie')->where('date_sortie', '>=', now()->subDays(7))
             ->selectRaw('AVG(TIMESTAMPDIFF(MINUTE, date_entree, date_sortie)) AS m')->value('m');
 
+        $attente = fn (string $de, string $a) => (int) round(Sejour::where('voie', 'URGENCES')->whereNotNull($a)->where($a, '>=', now()->subDays(7))
+            ->selectRaw("AVG(TIMESTAMPDIFF(MINUTE, $de, $a)) AS m")->value('m') ?? 0);
+
         return [
+            'tri_min' => $attente('date_arrivee', 'date_tri'),
+            'urgences_min' => $attente('date_arrivee', 'date_installation'),
             'jours' => $jours,
             'attribution_min' => (int) round($attribution ?? 0),
             'nettoyage_min' => $veille->dureeNettoyage(),
@@ -40,7 +47,7 @@ class RapportController extends Controller
             'premier_choix' => (int) round(100 * Proposition::where('statut', 'VALIDEE')->where('rang', 1)->count()
                 / max(1, Proposition::where('statut', 'VALIDEE')->count())),
             'services' => Service::withCount(['lits', 'lits as occupes_count' => fn ($q) => $q->where('etat', 'OCCUPE')])
-                ->orderBy('id')->get()->map(fn ($s) => ['nom' => $s->nom, 'lits' => $s->lits_count, 'occupes' => $s->occupes_count,
+                ->where('ouvert', true)->orderBy('id')->get()->map(fn ($s) => ['nom' => $s->nom, 'lits' => $s->lits_count, 'occupes' => $s->occupes_count,
                     'taux' => (int) round(100 * $s->occupes_count / max(1, $s->lits_count))]),
         ];
     }

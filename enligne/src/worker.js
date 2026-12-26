@@ -2,7 +2,9 @@
 import { ROLES, droits } from './regles.js';
 import pageConnexion from './pages/connexion.html';
 import pageApplication from './pages/application.html';
+import pageFamille from './pages/famille.html';
 export { Salle } from './salle.js';
+export { Annuaire } from './annuaire.js';
 
 const ID = /^[a-f0-9]{24}$/;
 const h = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -22,24 +24,25 @@ export default {
     const url = new URL(request.url), methode = request.method;
     const biscuits = Object.fromEntries((request.headers.get('Cookie') ?? '').split(/;\s*/).map((c) => c.split('=')));
     const salleId = ID.test(biscuits.salle) ? biscuits.salle : null, jeton = biscuits.session;
-    const salle = (id) => env.SALLES.get(env.SALLES.idFromName(id));
+    const salle = (id) => env.SALLES.get(env.SALLES.idFromName(id)), annuaire = () => env.ANNUAIRE.get(env.ANNUAIRE.idFromName('codes'));
+    const partagee = ID.test(url.searchParams.get('salle')) ? url.searchParams.get('salle') : null;
 
     if (methode !== 'GET' && methode !== 'HEAD' && request.headers.get('Origin') !== url.origin) return json({ message: 'Origine refusée.' }, 403);
 
     if (url.pathname.startsWith('/api/')) {
       if (!salleId || !jeton) return json({ message: 'Connectez-vous.' }, 401);
       const texte = methode === 'GET' ? '' : await request.text();
-      if (texte.length > 5000) return json({ message: 'Demande trop longue.' }, 413);
+      if (texte.length > 20000) return json({ message: 'Demande trop longue.' }, 413);
       let corps = null;
       try { corps = texte ? JSON.parse(texte) : null; } catch { return json({ message: 'JSON invalide.' }, 400); }
       const [statut, r, type] = await salle(salleId).api(jeton, request.headers.get('X-CSRF-TOKEN'), methode, url.pathname.slice(5), url.search, corps);
+      if (methode === 'POST' && statut === 200 && /^\/api\/sejours\/\d+\/famille$/.test(url.pathname)) await annuaire().inscrire(r.code_famille, salleId);
       return json(r, statut, type);
     }
 
     if (url.pathname === '/connexion' && methode === 'GET') {
       // Un lien partagé fait entrer dans la salle d'un collègue.
-      const partagee = url.searchParams.get('salle');
-      if (ID.test(partagee)) return aller('/connexion', [cookie('salle', partagee, url, MOIS), cookie('session', '', url, 0)]);
+      if (partagee) return aller('/connexion', [cookie('salle', partagee, url, MOIS), cookie('session', '', url, 0)]);
       if (salleId && jeton && (await salle(salleId).qui(jeton))) return aller('/application');
       return html(remplir(pageConnexion, {}));
     }
@@ -52,12 +55,21 @@ export default {
       if (r.erreur) return html(remplir(pageConnexion, { erreur: `<p class="erreur" role="alert">${h(r.erreur)}</p>`, email: h(f.get('email')) }), 422);
       return aller('/application', [cookie('salle', id, url, MOIS), cookie('session', r.jeton, url, 8 * 3600)]);
     }
+    if (url.pathname === '/famille' && methode === 'GET') return html(pageFamille);
+    if (url.pathname === '/famille/infos' && methode === 'GET') {
+      const { success } = await env.LIMITE.limit({ key: `famille ${request.headers.get('CF-Connecting-IP') ?? 'local'}` });
+      if (!success) return json({ message: 'Trop d\'essais. Réessayez dans une minute.' }, 429);
+      const code = (url.searchParams.get('code') ?? '').replace(/[\s-]/g, '').toUpperCase(), ou = /^[A-Z0-9]{8}$/.test(code) && (await annuaire().salleDe(code));
+      const r = ou && (await salle(ou).famille(code));
+      return r ? json(r) : json({ message: "Ce code n'est pas valable, ou le séjour est terminé." }, 404);
+    }
     if (url.pathname === '/application' && methode === 'GET') {
+      // Un QR code scanné sur un autre appareil porte la salle : on y entre avant de se connecter.
+      if (partagee && partagee !== salleId) return aller(`/connexion?salle=${partagee}`);
       const u = salleId && jeton && (await salle(salleId).qui(jeton));
       if (!u) return aller('/connexion');
-      const admin = u.role === 'ADMIN';
-      return html(remplir(pageApplication, { csrf: u.csrf, nom: h(`${u.prenom} ${u.nom}`), role: h(ROLES[u.role]), initiales: h(u.prenom[0] + u.nom[0]), salle: salleId,
-        equipe: admin ? '<a class="seul-mobile" href="#/equipe">Équipe</a>' : '', contexte: JSON.stringify({ droits: droits(u.role), role: u.role }) }));
+      return html(remplir(pageApplication, { csrf: u.csrf, nom: h(`${u.prenom} ${u.nom}`), role: h(ROLES[u.role]), initiales: h(u.prenom[0] + u.nom[0]), admin: u.role === 'ADMIN' ? '' : 'hidden',
+        contexte: JSON.stringify({ id: u.id, droits: droits(u.role), role: u.role, salle: salleId }) }));
     }
     if (url.pathname === '/deconnexion' && methode === 'POST') {
       if (salleId) await salle(salleId).deconnecter(jeton);

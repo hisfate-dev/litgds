@@ -11,6 +11,11 @@ class Service extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return ['ouvert' => 'boolean', 'ouvert_depuis' => 'datetime'];
+    }
+
     public function lits(): HasMany
     {
         return $this->hasMany(Lit::class);

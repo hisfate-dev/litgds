@@ -9,7 +9,7 @@ use App\Models\Utilisateur;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-/** Rôles, comptes de démonstration, services et lits. */
+/** Rôles, comptes de départ, services et lits. */
 class StructureSeeder extends Seeder
 {
     public const MOT_DE_PASSE = 'litgds-2026';
@@ -22,6 +22,7 @@ class StructureSeeder extends Seeder
         ['Maternité', 'M', 1, [2, 2, 2]],
         ['Chirurgie', 'C', 2, [2, 2, 2, 2, 1]],
         ['Cardiologie', 'D', 2, [2, 2, 2, 1]],
+        ["Zone d'afflux", 'X', 0, [6]],              // fermée ; ouverte par le plan d'afflux massif
     ];
 
     public function run(): void
@@ -31,8 +32,8 @@ class StructureSeeder extends Seeder
         }
 
         foreach (self::SERVICES as [$nom, $lettre, $etage, $chambres]) {
-            $service = Service::create(compact('nom', 'lettre', 'etage') + ['capacite' => 2 * array_sum($chambres)]);
-            $debut = in_array($nom, ['Réanimation', 'Maternité', 'Cardiologie']) ? 50 : 0;   // seconde aile de l'étage
+            $service = Service::create(compact('nom', 'lettre', 'etage') + ['capacite' => 2 * array_sum($chambres), 'ouvert' => $lettre !== 'X']);
+            $debut = match ($lettre) { 'R', 'M', 'D' => 50, 'X' => 90, default => 0 };        // seconde aile de l'étage
             $numero = 0;
             foreach (['haut', 'bas'] as $i => $cote) {
                 $rang = 0;
@@ -60,10 +61,12 @@ class StructureSeeder extends Seeder
             ['Karim', 'Alami', 'medecin2', 'MEDECIN', 'Cardiologie'],
             ['Hind', 'Ziani', 'infirmier2', 'INFIRMIER', 'Urgences'],
             ['Rachid', 'Naciri', 'entretien2', 'ENTRETIEN', null],
+            ['Samir', 'Lazrak', 'brancardier', 'BRANCARDIER', null],
+            ['Adil', 'Benkirane', 'brancardier2', 'BRANCARDIER', null],
         ];
         foreach ($equipe as [$prenom, $nom, $email, $role, $service]) {
             Utilisateur::create([
-                'prenom' => $prenom, 'nom' => $nom, 'email' => "$email@litgds.test", 'mot_de_passe' => $hash,
+                'prenom' => $prenom, 'nom' => $nom, 'email' => "$email@litgds.local", 'mot_de_passe' => $hash,
                 'role_id' => Role::where('code', $role)->value('id'),
                 'service_id' => $service ? Service::where('nom', $service)->value('id') : null,
             ]);

@@ -13,6 +13,8 @@ export async function monter(zone) {
   const pts = r.jours.map((j, i) => [x(i), y(Math.max(min, j.taux))]);
   zone.querySelector('.attente').outerHTML = `
     <dl class="mesures">
+      <div><dt>De l'arrivée au tri</dt><dd><b class="num">${r.tri_min}</b> min</dd></div>
+      <div><dt>De l'arrivée au lit</dt><dd><b class="num">${Math.floor(r.urgences_min / 60)}</b> h <b class="num">${String(r.urgences_min % 60).padStart(2, '0')}</b></dd></div>
       <div><dt>Attribuer un lit</dt><dd><b class="num">${r.attribution_min}</b> min</dd></div>
       <div><dt>De la sortie au lit prêt</dt><dd><b class="num">${r.nettoyage_min}</b> min</dd></div>
       <div><dt>Séjour moyen</dt><dd><b class="num">${String(r.sejour_h).replace('.', ',')}</b> h</dd></div>
@@ -20,7 +22,7 @@ export async function monter(zone) {
       <div><dt>Premier choix de l'agent retenu</dt><dd><b class="num">${r.premier_choix}</b> %</dd></div>
     </dl>
     <div class="graphes">
-      <figure><figcaption>Lits occupés à midi, en % des 88 lits</figcaption>
+      <figure><figcaption>Lits occupés à midi, en % des lits ouverts</figcaption>
         <svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Taux d'occupation : ${r.jours.map((j) => `${jour.format(new Date(j.date))} ${j.taux} %`).join(', ')}">
           ${[40, 60, 80, 100].map((t) => `<line class="grille" x1="${g}" x2="${L - d}" y1="${y(t)}" y2="${y(t)}"/><text x="${g - 10}" y="${y(t) + 5}" text-anchor="end">${t}</text>`).join('')}
           <line class="seuil" x1="${g}" x2="${L - d}" y1="${y(85)}" y2="${y(85)}"/><text class="seuil-t" x="${L - d}" y="${y(85) - 6}" text-anchor="end">seuil de tension, 85 %</text>

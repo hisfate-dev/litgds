@@ -27,6 +27,11 @@ class Admission extends Model
         return $this->belongsTo(Patient::class);
     }
 
+    public function sejour(): BelongsTo
+    {
+        return $this->belongsTo(Sejour::class);
+    }
+
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
@@ -40,5 +45,11 @@ class Admission extends Model
     public function propositions(): HasMany
     {
         return $this->hasMany(Proposition::class);
+    }
+
+    /** Celles qui comptent encore : à décider, ou validée. */
+    public function propositionsUtiles(): HasMany
+    {
+        return $this->propositions()->whereIn('statut', ['PROPOSEE', 'VALIDEE'])->orderBy('rang');
     }
 }

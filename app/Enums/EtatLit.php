@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Les cinq états d'un lit et les seuls passages autorisés de l'un à l'autre. */
+/** Les cinq états du cycle d'un lit, plus « hors service », et les seuls passages autorisés de l'un à l'autre. */
 enum EtatLit: string
 {
     case Disponible = 'DISPONIBLE';
@@ -10,6 +10,7 @@ enum EtatLit: string
     case Occupe = 'OCCUPE';
     case ANettoyer = 'A_NETTOYER';
     case EnNettoyage = 'EN_NETTOYAGE';
+    case HorsService = 'HORS_SERVICE';
 
     public function libelle(): string
     {
@@ -19,6 +20,7 @@ enum EtatLit: string
             self::Occupe => 'Occupé',
             self::ANettoyer => 'À nettoyer',
             self::EnNettoyage => 'En nettoyage',
+            self::HorsService => 'Hors service',
         };
     }
 
@@ -26,11 +28,12 @@ enum EtatLit: string
     public function suivants(): array
     {
         return match ($this) {
-            self::Disponible => [self::Reserve],
+            self::Disponible => [self::Reserve, self::HorsService],
             self::Reserve => [self::Occupe, self::Disponible],
             self::Occupe => [self::ANettoyer],          // jamais directement disponible
-            self::ANettoyer => [self::EnNettoyage],
+            self::ANettoyer => [self::EnNettoyage, self::HorsService],
             self::EnNettoyage => [self::Disponible],
+            self::HorsService => [self::ANettoyer],     // un lit réparé est nettoyé avant de resservir
         };
     }
 
@@ -47,6 +50,7 @@ enum EtatLit: string
             self::Occupe => 'O',                        // Occupied
             self::ANettoyer => 'K',                     // Contaminated
             self::EnNettoyage => 'H',                   // Housekeeping
+            self::HorsService => 'C',                   // Closed
         };
     }
 }

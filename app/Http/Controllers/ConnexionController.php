@@ -11,9 +11,9 @@ class ConnexionController extends Controller
 {
     public function formulaire()
     {
-        // Les comptes de démonstration ne sont affichés que sur une installation locale.
+        // Les comptes de présentation ne sont affichés que sur une installation locale.
         $comptes = app()->isLocal()
-            ? Utilisateur::where('email', 'like', '%@litgds.test')->where('actif', true)->orderBy('id')->get()->unique('role_id')
+            ? Utilisateur::where('email', 'like', '%@litgds.local')->where('actif', true)->orderBy('id')->get()->unique('role_id')
             : collect();
 
         return view('connexion', compact('comptes'));

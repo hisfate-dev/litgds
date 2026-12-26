@@ -1,8 +1,8 @@
 /* La fiche accrochée au pied du lit : son état, son patient, son historique et les actions permises. */
 import { ETATS, dessinLit } from './lit.js';
 import { api, dire, peut, h, duree, leJour, ilYA } from './outils.js';
-import { agir } from './application.js';
-import { formulaireTransfert } from './formulaires.js';
+import { formulaireInstallation, formulairePanne, formulaireTransfert } from './formulaires.js';
+import { ouvrirDocument } from './documents.js';
 
 const fiche = document.querySelector('#fiche');
 let ouverte = null;       // { id, depuis }
@@ -43,6 +43,7 @@ async function charger(etat) {
       <div><dt>Chambre</dt><dd>${String(lit.chambre).padStart(3, '0')}${lit.isolement ? ', individuelle (isolement)' : ', double'}</dd></div>
       ${lit.moniteur ? '<div><dt>Équipement</dt><dd>Moniteur</dd></div>' : ''}
       ${lit.patient ? `<div><dt>${lit.etat === 'RESERVE' ? 'Attendu' : 'Patient'}</dt><dd>${h(lit.patient)}</dd></div>` : ''}
+      ${lit.panne ? `<div><dt>Panne</dt><dd>${h(lit.panne)}</dd></div>` : ''}
       ${lit.sortie_prevue ? `<div><dt>Sortie prévue</dt><dd>${leJour(lit.sortie_prevue)}</dd></div>` : ''}
       ${demande ? `<div><dt>Demande</dt><dd>n° ${demande.id}</dd></div>` : ''}
       ${lit.agent ? `<div><dt>Entretien</dt><dd>${h(lit.agent)}</dd></div>` : ''}
@@ -52,39 +53,25 @@ async function charger(etat) {
     <ol class="histoire">${lit.historique.map((e) => `<li><time datetime="${e.horodatage}">${ilYA(e.horodatage)}</time><span>${h(e.description)}<small>${h(e.par)}</small></span></li>`).join('') || '<li>Rien pour le moment.</li>'}</ol>`;
 
   fiche.querySelector('.fermer').addEventListener('click', () => fiche.close());
-  fiche.querySelector('#installer')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const jours = Number(new FormData(e.target).get('jours'));
-    const sortie = jours ? new Date(Date.now() + jours * 864e5).toISOString() : null;
-    await agir(`lits/${id}/installation`, { corps: { sortie_prevue: sortie }, succes: `Patient installé en ${lit.code}.` });
-  });
-  fiche.querySelector('#transferer')?.addEventListener('click', () => { fiche.close(); formulaireTransfert(lit, etat); });
-  // Une sortie ne s'annule pas : on la confirme par un second appui.
-  fiche.querySelector('#sortie')?.addEventListener('click', async (e) => {
-    const b = e.currentTarget;
-    if (!b.dataset.sur) { b.dataset.sur = '1'; b.textContent = 'Confirmer la sortie'; return; }
-    b.disabled = true;
-    await agir(`lits/${id}/sortie`, { succes: `${lit.code} part au nettoyage.` });
-  });
+  fiche.querySelector('#installer')?.addEventListener('click', () => formulaireInstallation(lit.id, lit.code));
+  fiche.querySelector('#transferer')?.addEventListener('click', () => formulaireTransfert(lit.id, lit.code, lit.patient, etat, lit.service_id));
+  fiche.querySelector('#panne')?.addEventListener('click', () => formulairePanne(lit));
+  fiche.querySelector('#etiquette').addEventListener('click', () => ouvrirDocument('lit', lit, etat));
 }
 
 function actions(lit) {
   const b = (chemin, texte, succes, fort = true, methode = 'POST') =>
     `<button class="btn ${fort ? 'fort' : ''}" data-action="lits/${lit.id}/${chemin}" data-methode="${methode}" data-succes="${succes}">${texte}</button>`;
-  switch (lit.etat) {
-    case 'RESERVE':
-      return (peut('lit.installer') ? `<form id="installer"><label class="champ">Durée de séjour estimée
-          <select name="jours"><option value="0.250">Quelques heures</option><option value="1">1 jour</option><option value="3" selected>3 jours</option><option value="7">7 jours</option><option value="">Inconnue</option></select></label>
-          <button class="btn fort">Installer le patient</button></form>` : '')
-        + (peut('lit.liberer') ? b('reservation', 'Annuler la réservation', `${lit.code} est de nouveau disponible.`, false, 'DELETE') : '');
-    case 'OCCUPE':
-      return (peut('lit.sortie') ? '<button class="btn fort" id="sortie">Enregistrer la sortie</button>' : '')
-        + (peut('lit.transfert') ? '<button class="btn" id="transferer">Demander un transfert</button>' : '');
-    case 'A_NETTOYER':
-      return peut('nettoyage.commencer') ? b('nettoyage/debut', 'Commencer le nettoyage', `Nettoyage de ${lit.code} commencé.`) : "<p>L'entretien est prévenu.</p>";
-    case 'EN_NETTOYAGE':
-      return peut('nettoyage.terminer') ? b('nettoyage/fin', 'Terminer le nettoyage', `${lit.code} est disponible.`) : '<p>Le lit sera bientôt prêt.</p>';
-    default:
-      return peut('admission.creer') ? '<button class="btn fort" data-nouvelle-admission>Créer une admission</button>' : '<p>Ce lit est prêt.</p>';
-  }
+  const dossier = lit.sejour_id ? `<a class="btn ${lit.etat === 'OCCUPE' ? 'fort' : ''}" href="#/patient?n=${lit.sejour_id}">Ouvrir le dossier du patient</a>` : '';
+  const panne = peut('lit.panne') ? '<button class="btn" id="panne">Signaler une panne</button>' : '';
+  const etiquette = '<button class="btn" id="etiquette">Étiquette avec QR code</button>';
+  return ({
+    RESERVE: () => (peut('lit.installer') ? '<button class="btn fort" id="installer">Installer le patient</button>' : '') + dossier
+      + (peut('lit.liberer') ? b('reservation', 'Annuler la réservation', `${lit.code} est de nouveau disponible.`, false, 'DELETE') : ''),
+    OCCUPE: () => dossier + (peut('lit.transfert') ? '<button class="btn" id="transferer">Demander un transfert</button>' : ''),
+    A_NETTOYER: () => (peut('nettoyage.commencer') ? b('nettoyage/debut', 'Commencer le nettoyage', `Nettoyage de ${lit.code} commencé.`) : "<p>L'entretien est prévenu.</p>") + panne,
+    EN_NETTOYAGE: () => (peut('nettoyage.terminer') ? b('nettoyage/fin', 'Terminer le nettoyage', `${lit.code} est disponible.`) : '<p>Le lit sera bientôt prêt.</p>'),
+    HORS_SERVICE: () => (peut('lit.panne') ? b('panne/fin', 'Lit réparé', `${lit.code} part au nettoyage.`) : '<p>Ce lit attend sa réparation.</p>'),
+    DISPONIBLE: () => `<p>Ce lit est prêt.</p>${panne}`,
+  })[lit.etat]() + etiquette;
 }

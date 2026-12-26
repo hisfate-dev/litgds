@@ -50,4 +50,9 @@ class Lit extends Model
     {
         return $this->hasOne(TacheNettoyage::class)->where('statut', '!=', 'TERMINEE');
     }
+
+    public function panneEnCours(): HasOne
+    {
+        return $this->hasOne(Panne::class)->whereNull('date_fin');
+    }
 }

@@ -10,7 +10,7 @@ const f = { q: '', service: '', etat: '' };
 export function monter(zone, etat) {
   zone.innerHTML = `
     <div class="entete-vue"><div><h1>Gestion des lits</h1><p id="nombre"></p></div>
-      ${peut('admission.creer') ? '<button class="btn fort" data-nouvelle-admission>Nouvelle admission</button>' : ''}</div>
+      ${peut('sejour.creer') ? '<button class="btn fort" data-nouvelle-arrivee>Nouvelle arrivée</button>' : ''}</div>
     <div class="deux-colonnes"><section>
       <div class="filtres">
         <label><span class="sr">Rechercher</span><input class="saisie" type="search" id="q" placeholder="Lit ou patient" value="${h(f.q)}"></label>
@@ -36,7 +36,7 @@ export function dessiner(zone, etat) {
     : "<p>Aucune demande en attente.</p>";
 }
 
-const RANG = { A_NETTOYER: 0, RESERVE: 1, EN_NETTOYAGE: 2, DISPONIBLE: 3, OCCUPE: 4 };
+const RANG = { A_NETTOYER: 0, RESERVE: 1, EN_NETTOYAGE: 2, HORS_SERVICE: 3, DISPONIBLE: 4, OCCUPE: 5 };
 
 function lignes(zone) {
   const service = new Map(courant.services.map((s) => [s.id, s.nom]));
@@ -49,6 +49,6 @@ function lignes(zone) {
     <td><button class="code" data-lit="${l.id}"><span class="mini">${dessinLit(l.etat)}</span><b class="num">${l.code}</b></button></td>
     <td>${h(service.get(l.service_id))}, <span class="num">${String(l.chambre).padStart(3, '0')}</span></td>
     <td><span class="etat ${ETATS[l.etat].cle}">${ETATS[l.etat].nom}</span> <small>${duree(l.depuis)}</small></td>
-    <td>${l.patient ? h(l.patient) : ''}${l.sortie_prevue ? `<small>sortie ${leJour(l.sortie_prevue)}</small>` : ''}</td>
+    <td>${l.patient ? `<a class="lien" href="#/patient?n=${l.sejour_id}">${h(l.patient)}</a>` : ''}${l.sortie_prevue ? `<small>sortie ${leJour(l.sortie_prevue)}</small>` : ''}</td>
     <td>${actionPrincipale(l)}</td></tr>`).join('') || '<tr><td colspan="5">Aucun lit ne correspond. Élargissez les filtres.</td></tr>';
 }

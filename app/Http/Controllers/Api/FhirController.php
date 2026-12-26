@@ -13,7 +13,7 @@ class FhirController extends Controller
 {
     public function index()
     {
-        $lits = Lit::with('service')->orderBy('id')->get();
+        $lits = Lit::with('service')->whereRelation('service', 'ouvert', true)->orderBy('id')->get();
 
         return $this->fhir([
             'resourceType' => 'Bundle', 'type' => 'searchset', 'total' => $lits->count(),
@@ -30,7 +30,7 @@ class FhirController extends Controller
     private function ressource(Lit $l): array
     {
         $hl7 = 'http://terminology.hl7.org/CodeSystem/';
-        $libelles = ['U' => 'Unoccupied', 'O' => 'Occupied', 'K' => 'Contaminated', 'H' => 'Housekeeping'];
+        $libelles = ['U' => 'Unoccupied', 'O' => 'Occupied', 'K' => 'Contaminated', 'H' => 'Housekeeping', 'C' => 'Closed'];
         $code = $l->etat->codeHl7();
 
         return [

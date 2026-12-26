@@ -24,7 +24,7 @@ class JournalController extends Controller
     {
         return [
             'id' => $e->id, 'horodatage' => $e->horodatage->toIso8601String(), 'type' => $e->type_action,
-            'entite' => $e->entite, 'entite_id' => $e->entite_id, 'description' => $e->description,
+            'entite' => $e->entite, 'entite_id' => $e->entite_id, 'sejour_id' => $e->sejour_id, 'description' => $e->description,
             'par' => $e->utilisateur?->nomComplet(), 'role' => config('litgds.roles')[$e->role] ?? null,
         ];
     }

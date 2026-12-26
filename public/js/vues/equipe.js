@@ -2,7 +2,7 @@
 import { api, dire, h } from '../outils.js';
 
 export const titre = 'Équipe';
-const ROLES = { ADMISSION: 'Agent des admissions', MEDECIN: 'Médecin', INFIRMIER: 'Infirmier / cadre de santé', ENTRETIEN: "Agent d'entretien", ADMIN: 'Administrateur' };
+const ROLES = { ADMISSION: 'Agent des admissions', MEDECIN: 'Médecin', INFIRMIER: 'Infirmier / cadre de santé', ENTRETIEN: "Agent d'entretien", BRANCARDIER: 'Brancardier', ADMIN: 'Administrateur' };
 
 export async function monter(zone, etat) {
   zone.innerHTML = `<div class="entete-vue"><div><h1>Équipe</h1><p>Un compte désactivé ne peut plus se connecter ; ses actions passées restent au journal.</p></div></div>

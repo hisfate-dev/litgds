@@ -8,6 +8,7 @@ export const ETATS = {
   OCCUPE: { nom: 'Occupé', pluriel: 'Occupés', cle: 'occupe', signe: 'patient couché' },
   A_NETTOYER: { nom: 'À nettoyer', pluriel: 'À nettoyer', cle: 'sale', signe: 'lit défait' },
   EN_NETTOYAGE: { nom: 'En nettoyage', pluriel: 'En nettoyage', cle: 'menage', signe: 'matelas nu' },
+  HORS_SERVICE: { nom: 'Hors service', pluriel: 'Hors service', cle: 'panne', signe: 'lit barré par un ruban' },
 };
 export const ORDRE = Object.keys(ETATS);
 
@@ -37,6 +38,10 @@ const LITERIE = {
     <path class="rayures" d="M5 24 22 7M5 41 39 7M5 58 55 8M5 75 55 25M5 91 55 42M17 96 55 59M34 96 55 76"/>
     <g class="mousse"><circle cx="24" cy="44" r="9"/><circle cx="37" cy="52" r="6.500"/><circle cx="27" cy="60" r="5"/></g>
     <path class="reflet" d="M19.500 42a5 5 0 0 1 4-3.500"/>`,
+  HORS_SERVICE: `
+    <rect class="oreiller" x="13" y="13" width="34" height="17" rx="6"/>
+    <g class="ruban"><path d="M5 40 55 72v12L5 52z"/><path d="M55 40 5 72v12l50-32z"/></g>
+    <path class="ecrit" d="M12 48l5 3M24 56l5 3M36 63l5 3M48 48l-5 3M36 56l-5 3M24 63l-5 3"/>`,
 };
 
 export function dessinLit(etat, options = {}) {

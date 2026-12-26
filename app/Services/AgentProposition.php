@@ -42,7 +42,7 @@ class AgentProposition
     /** @return Collection<int, array{lit: Lit, score: int, criteres: array}> */
     public function classer(Admission $admission): Collection
     {
-        $lits = Lit::with('service')->get();
+        $lits = Lit::with('service')->whereRelation('service', 'ouvert', true)->get();
         $marges = $lits->groupBy('service_id')->map(
             fn ($g) => $g->where('etat', EtatLit::Disponible)->count() / max(1, $g->count())
         );

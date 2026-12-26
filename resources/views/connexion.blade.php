@@ -18,23 +18,25 @@
             <button class="btn fort">Se connecter</button>
         </form>
         @if ($comptes->isNotEmpty())
-            <div class="couverture-page">
-                <h2>Comptes de démonstration</h2>
-                <p>Choisissez un métier : l'adresse et le mot de passe se remplissent.</p>
+            <details class="couverture-page">
+                <summary>Entrer avec un compte de présentation</summary>
                 <div class="comptes">
                     @foreach ($comptes as $c)
                         <button type="button" data-email="{{ $c->email }}">{{ $c->role->libelle }}</button>
                     @endforeach
                 </div>
-            </div>
+            </details>
         @endif
     </div>
 </main>
 <script>
+    const formulaire = document.querySelector('.drap');
+    // Un QR code scanné sans être connecté : on garde la page demandée jusqu'après la connexion.
+    if (location.hash.startsWith('#/')) formulaire.action += location.hash;
     document.querySelectorAll('[data-email]').forEach((b) => b.addEventListener('click', () => {
-        document.querySelector('[name=email]').value = b.dataset.email;
-        document.querySelector('[name=mot_de_passe]').value = @json(\Database\Seeders\StructureSeeder::MOT_DE_PASSE);
-        document.querySelector('.drap .btn').focus();
+        formulaire.elements.email.value = b.dataset.email;
+        formulaire.elements.mot_de_passe.value = @json(\Database\Seeders\StructureSeeder::MOT_DE_PASSE);
+        formulaire.requestSubmit();
     }));
 </script>
 @endsection

@@ -1,0 +1,50 @@
+{
+  "noms": ["El Amrani", "Bennani", "Alaoui", "Berrada", "El Idrissi", "Tahiri", "Skalli", "Ouazzani", "Lahlou", "Kabbaj", "Sefrioui", "Benjelloun", "Cherkaoui", "Filali", "Hajji", "Jabri", "Kettani", "Lamrani", "Mernissi", "Naji", "Rami", "Sabri", "Slaoui", "Zerouali", "Belkacem", "Chaoui", "Daoudi", "Guessous", "Haddad", "Moutaouakil"],
+  "prenoms": {
+    "F": ["Samira", "Khadija", "Fatima", "Amina", "Zineb", "Houda", "Latifa", "Meryem", "Naima", "Sanaa", "Ghita", "Rajae", "Imane", "Loubna", "Hanane", "Soukaina"],
+    "M": ["Mohamed", "Ahmed", "Hassan", "Khalid", "Abdellah", "Driss", "Mustapha", "Said", "Brahim", "Hamid", "Mehdi", "Tarik", "Anouar", "Jamal", "Ismail", "Reda"]
+  },
+  "assurances": ["AMO CNSS", "AMO CNSS", "AMO CNOPS", "AMO Tadamon", "Assurance privée", "Sans couverture"],
+  "allergies": [null, null, null, null, null, "Pénicilline", "Aspirine", "Iode", "Latex"],
+  "cas": {
+    "Urgences": [
+      { "motif": "Douleur abdominale depuis ce matin", "diagnostic": "Colique néphrétique droite", "constantes": [37.4, 104, 148, 86, 97, 20, 8, 0], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "en perfusion, toutes les 6 heures"], ["EXAMEN", "Scanner abdominal sans injection", "à la recherche d'un calcul", "Calcul de 4 mm dans l'uretère droit."]], "note": "Douleur calmée après la première perfusion. Le patient boit normalement." },
+      { "motif": "Chute dans l'escalier, douleur à la cheville", "diagnostic": "Entorse grave de la cheville gauche", "constantes": [36.8, 92, 132, 78, 99, 16, 6, 0], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "par la bouche, toutes les 6 heures"], ["EXAMEN", "Radiographie de la cheville", "face et profil", "Pas de fracture visible."], ["SOIN", "Pose d'une attelle", "cheville gauche"]], "note": "Glace et jambe surélevée. Marche impossible sans aide pour le moment." },
+      { "motif": "Essoufflement et sifflements", "diagnostic": "Crise d'asthme modérée", "constantes": [37.1, 114, 136, 82, 93, 25, 3, 1], "prescriptions": [["MEDICAMENT", "Salbutamol 5 mg", "en nébulisation, à renouveler selon la réponse"], ["EXAMEN", "Gaz du sang", "à l'arrivée", "Oxygène un peu bas, corrigé sous 2 litres."]], "note": "Respire mieux après deux nébulisations. Parle en phrases complètes." }
+    ],
+    "Réanimation": [
+      { "motif": "Détresse respiratoire", "diagnostic": "Pneumonie grave avec besoin d'oxygène à haut débit", "constantes": [39.2, 126, 98, 58, 88, 29, 3, 1], "prescriptions": [["MEDICAMENT", "Ceftriaxone 2 g", "en perfusion, une fois par jour"], ["EXAMEN", "Radiographie du thorax", "au lit", "Opacité de la base droite."], ["SOIN", "Aspiration et soins de bouche", "toutes les 4 heures"]], "note": "Oxygène diminué depuis ce matin. Bonne évolution, à surveiller encore 48 heures." },
+      { "motif": "Accident de la route", "age": [19, 60], "diagnostic": "Traumatisme thoracique, surveillance rapprochée", "constantes": [36.4, 118, 104, 62, 94, 23, 7, 1], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "en perfusion, toutes les 6 heures"], ["EXAMEN", "Scanner du thorax", "de contrôle", "Trois côtes cassées, pas d'épanchement."]], "note": "Réveillé et calme. Mobilisation au fauteuil prévue demain." }
+    ],
+    "Médecine": [
+      { "motif": "Fièvre et toux depuis quatre jours", "diagnostic": "Pneumonie de la base droite", "constantes": [39.1, 108, 118, 70, 93, 23, 3, 0], "prescriptions": [["MEDICAMENT", "Ceftriaxone 1 g", "en perfusion, une fois par jour pendant 7 jours"], ["MEDICAMENT", "Paracétamol 1 g", "par la bouche si la fièvre dépasse 38,5 °C"], ["EXAMEN", "Radiographie du thorax", "face et profil", "Foyer de la base droite."]], "note": "Fièvre en baisse depuis hier. Mange la moitié des repas." },
+      { "motif": "Diabète mal équilibré, grande soif", "age": [42, 78], "diagnostic": "Diabète de type 2 déséquilibré", "constantes": [37.0, 96, 126, 74, 98, 18, 1, 0], "prescriptions": [["MEDICAMENT", "Insuline rapide", "avant chaque repas, selon la glycémie"], ["SOIN", "Glycémie au doigt", "avant les repas et au coucher"], ["EXAMEN", "Hémoglobine glyquée", "bilan du matin", "9,8 %."]], "note": "Première séance d'éducation faite avec la famille. À poursuivre." },
+      { "motif": "Grande fatigue et pâleur", "diagnostic": "Anémie par manque de fer", "constantes": [36.7, 102, 108, 64, 97, 18, 1, 0], "prescriptions": [["MEDICAMENT", "Fer injectable 200 mg", "en perfusion lente, un jour sur deux"], ["EXAMEN", "Numération sanguine", "contrôle", "Hémoglobine à 8,9 g/dl, en hausse."]], "note": "Moins essoufflé en marchant dans le couloir." }
+    ],
+    "Maternité": [
+      { "motif": "Contractions régulières à terme", "diagnostic": "Accouchement par voie basse, suites normales", "constantes": [36.9, 98, 122, 74, 99, 18, 7, 0], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "par la bouche si douleur"], ["SOIN", "Aide à l'allaitement", "à chaque tétée"]], "note": "La mère et le bébé vont bien. Première tétée réussie." },
+      { "motif": "Césarienne programmée", "diagnostic": "Césarienne, suites simples", "constantes": [37.2, 94, 116, 70, 98, 17, 5, 0], "prescriptions": [["MEDICAMENT", "Énoxaparine 4000 UI", "une injection par jour"], ["SOIN", "Surveillance du pansement", "deux fois par jour"]], "note": "Premier lever ce matin, bien supporté." }
+    ],
+    "Chirurgie": [
+      { "motif": "Douleur au côté droit du ventre", "diagnostic": "Appendicite aiguë opérée", "constantes": [38.3, 106, 124, 74, 98, 19, 7, 0], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "en perfusion, toutes les 6 heures"], ["MEDICAMENT", "Énoxaparine 4000 UI", "une injection par jour"], ["SOIN", "Pansement", "une fois par jour"]], "note": "Pansement propre et sec. Reprise de l'alimentation légère." },
+      { "motif": "Fracture de la hanche après une chute", "age": [66, 89], "diagnostic": "Prothèse de hanche gauche", "constantes": [36.9, 98, 142, 80, 95, 18, 8, 0], "prescriptions": [["MEDICAMENT", "Énoxaparine 4000 UI", "une injection par jour"], ["SOIN", "Kinésithérapie", "lever et marche avec cadre"], ["EXAMEN", "Radiographie de contrôle", "bassin de face", "Prothèse bien en place."]], "note": "Quelques pas avec le cadre de marche. Douleur supportable." },
+      { "motif": "Ablation de la vésicule programmée", "age": [30, 70], "diagnostic": "Cholécystectomie, suites simples", "constantes": [37.0, 88, 128, 76, 98, 16, 4, 0], "prescriptions": [["MEDICAMENT", "Paracétamol 1 g", "par la bouche, toutes les 6 heures"], ["SOIN", "Pansement", "une fois par jour"]], "note": "A mangé normalement. Transit repris." }
+    ],
+    "Cardiologie": [
+      { "motif": "Douleur dans la poitrine à l'effort", "age": [48, 84], "diagnostic": "Syndrome coronarien, artère dilatée", "constantes": [36.8, 98, 152, 90, 95, 20, 6, 0], "prescriptions": [["MEDICAMENT", "Bisoprolol 2,5 mg", "le matin"], ["MEDICAMENT", "Atorvastatine 80 mg", "le soir"], ["EXAMEN", "Électrocardiogramme", "tous les matins", "Rythme régulier, pas de nouveau signe."]], "note": "Aucune douleur depuis l'intervention. Marche dans le couloir autorisée." },
+      { "motif": "Jambes gonflées et essoufflement la nuit", "age": [62, 88], "diagnostic": "Poussée d'insuffisance cardiaque", "constantes": [36.6, 108, 146, 88, 92, 24, 2, 1], "prescriptions": [["MEDICAMENT", "Furosémide 40 mg", "matin et midi"], ["SOIN", "Pesée", "tous les matins à jeun"], ["EXAMEN", "Échographie du cœur", "dans les 24 heures", "Fraction d'éjection à 40 %."]], "note": "Deux kilos perdus en deux jours. Dort avec un seul oreiller." }
+    ]
+  },
+  "attente": [
+    { "etape": "ARRIVE", "sexe": "F", "motif": "Vertiges et vomissements", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 6 },
+    { "etape": "ARRIVE", "sexe": "M", "motif": "Brûlure de la main", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 2 },
+    { "etape": "TRIE", "sexe": "M", "motif": "Douleur dans la poitrine", "arrivee_par": "AMBULANCE", "minutes": 21, "tri": 2, "constantes": [36.9, 112, 158, 94, 95, 21, 7, 0] },
+    { "etape": "TRIE", "sexe": "F", "motif": "Fièvre et maux de tête", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 38, "tri": 3, "constantes": [38.9, 104, 112, 68, 97, 19, 5, 0] },
+    { "etape": "TRIE", "sexe": "M", "motif": "Plaie à l'avant-bras", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 52, "tri": 4, "constantes": [36.7, 84, 128, 78, 99, 16, 3, 0] },
+    { "etape": "LIT_DEMANDE", "sexe": "F", "motif": "Fièvre persistante", "diagnostic": "Infection urinaire avec fièvre", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 74, "tri": 3, "constantes": [39.0, 110, 106, 62, 96, 21, 4, 0], "demande": ["Médecine", "URGENTE", false, false, 14] },
+    { "etape": "LIT_DEMANDE", "sexe": "M", "motif": "Palpitations", "diagnostic": "Trouble du rythme à surveiller", "arrivee_par": "AMBULANCE", "minutes": 66, "tri": 2, "constantes": [36.8, 128, 124, 78, 96, 19, 2, 0], "demande": ["Cardiologie", "HAUTE", false, true, 18] },
+    { "etape": "LIT_DEMANDE", "sexe": "M", "motif": "Opération de la hernie prévue demain", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 6, "voie": "PROGRAMMEE", "demande": ["Chirurgie", "NORMALE", false, false, 6] },
+    { "etape": "LIT_DEMANDE", "sexe": "F", "motif": "Accouchement prévu dans la journée", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 9, "voie": "PROGRAMMEE", "maternite": true, "demande": ["Maternité", "HAUTE", false, false, 9] },
+    { "etape": "LIT_DEMANDE", "sexe": "F", "motif": "Toux avec fièvre depuis deux semaines", "diagnostic": "Suspicion de tuberculose, isolement", "arrivee_par": "MOYENS_PERSONNELS", "minutes": 95, "tri": 3, "constantes": [38.4, 98, 114, 70, 95, 20, 1, 0], "demande": ["Médecine", "NORMALE", true, false, 32] }
+  ]
+}

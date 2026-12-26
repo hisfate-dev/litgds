@@ -1,6 +1,6 @@
 /* Petites fonctions partagées par toutes les vues. */
 
-const contexte = JSON.parse(document.querySelector('#contexte').textContent);
+export const contexte = JSON.parse(document.querySelector('#contexte').textContent);
 const racine = document.querySelector('meta[name=racine]').content;
 const jeton = document.querySelector('meta[name=csrf-token]').content;
 
@@ -50,4 +50,16 @@ const heure = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-dig
 const jourHeure = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 export const aHeure = (iso) => heure.format(new Date(iso));
 export const leJour = (iso) => jourHeure.format(new Date(iso));
+const dateSeule = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+export const laDate = (iso) => dateSeule.format(new Date(iso));
+
+/** Adresse complète d'une page, pour un QR code. En ligne, celle d'un dossier ou d'un lit garde la salle du visiteur. */
+export function adresse(chemin, ancre = '') {
+  const salle = chemin === 'application' && contexte.salle;
+  return new URL(`${racine}/${chemin}`.replace(/^\/\//, '/'), location.href).href + (salle ? `?salle=${salle}` : '') + ancre;
+}
+
+/** Score NEWS2 : la couleur et le mot qui l'accompagnent. */
+export const GRAVITE = (score) => (score >= 7 ? ['urgente', 'alerte'] : score >= 5 ? ['haute', 'à surveiller'] : ['normale', 'stable']);
+export const TRI = { 1: 'Vital', 2: 'Très urgent', 3: 'Urgent', 4: 'Peu urgent', 5: 'Non urgent' };
 export const PRIORITES = { URGENTE: 'Urgente', HAUTE: 'Haute', NORMALE: 'Normale' };

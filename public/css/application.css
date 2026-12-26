@@ -16,7 +16,15 @@ small { display: block; color: var(--encre-2); font-size: .86rem; }
 .voyant { width: 9px; height: 9px; border-radius: 50%; background: var(--vert); }
 .coupe .voyant { background: var(--corail); }
 .coupe { color: var(--corail-t); font-weight: 650; }
-.compte { position: relative; }
+.compte, .cloche { position: relative; }
+.cloche summary { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; list-style: none; cursor: pointer; }
+.cloche summary::-webkit-details-marker { display: none; }
+.cloche summary:hover { background: var(--fond); }
+.cloche svg { width: 25px; fill: none; stroke: var(--encre); stroke-width: 1.900; stroke-linecap: round; stroke-linejoin: round; }
+.cloche summary .num { position: absolute; top: 0; right: -3px; min-width: 1.500em; padding: 0 .3em; border-radius: 6px; background: var(--corail); color: #2b0703; font-size: .78rem; font-weight: 750; text-align: center; }
+.cloche .menu { width: min(380px, calc(100vw - 1.500rem)); max-height: min(70vh, 560px); overflow-y: auto; }
+.cloche h2 { padding: .4rem .7rem .5rem; font-size: 1.100rem; }
+.cloche .menu a { font-weight: 500; line-height: 1.35; } .cloche .neuf a { background: var(--bleu-p); font-weight: 650; } .cloche li + li { margin-top: 2px; }
 .compte summary { display: flex; align-items: center; gap: .6rem; list-style: none; cursor: pointer; font-size: .86rem; line-height: 1.25; }
 .compte summary::-webkit-details-marker { display: none; }
 .initiales { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--vert); color: #042b29; font-weight: 750; font-size: .95rem; }
@@ -30,12 +38,24 @@ small { display: block; color: var(--encre-2); font-size: .86rem; }
 .entete-vue h1 { font-size: clamp(1.700rem, 2.600vw, 2.250rem); font-weight: 800; letter-spacing: -.03em; }
 .entete-vue p { margin-top: .2rem; }
 
+.boutons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.entete-vue .boutons { margin: 0; }
+.afflux-actif { padding: .7rem var(--marge); background: var(--corail); color: #2b0703; }
+.menu #autres-pages:not(:empty) { padding-bottom: .4rem; margin-bottom: .4rem; border-bottom: 1px solid var(--trait); }
+
+/* Annonces en direct */
+#bandeaux { position: fixed; z-index: 25; top: 76px; right: var(--marge); display: grid; gap: .5rem; width: min(360px, calc(100vw - 2 * var(--marge))); }
+.bandeau { display: block; padding: .8rem 1rem; border: 3px solid var(--mur); border-radius: 12px; background: var(--sol); font-weight: 650; line-height: 1.35; text-decoration: none; animation: glisser .3s cubic-bezier(.2, .8, .3, 1); }
+.bandeau small { font-weight: 400; } .bandeau:hover { background: var(--couloir); }
+.bandeau.urgent { background: var(--corail); border-color: #2b0703; color: #2b0703; } .bandeau.urgent small { color: inherit; }
+
 /* Répartition des lits : légende, compteur et filtre à la fois */
 .etats { display: flex; gap: 4px; margin-bottom: 1.200rem; }
 .etats button { flex: 1 1 128px; display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 62px; padding: .4rem .8rem; border: 0; border-bottom: 8px solid; border-radius: 8px; background: var(--sol); text-align: left; font-weight: 650; }
 .etats b { font-size: 1.700rem; line-height: 1; }
 .etats .dispo { border-color: var(--vert); } .etats .reserve { border-color: var(--bleu); } .etats .occupe { border-color: var(--corail); }
 .etats .sale { border-color: var(--ambre); } .etats .menage { border-color: var(--ambre); border-image: repeating-linear-gradient(115deg, var(--ambre) 0 7px, var(--sol) 7px 12px) 8; }
+.etats .panne { border-color: var(--encre-2); }
 .etats button:hover, .etats button[aria-pressed="true"] { background: var(--encre); color: var(--sol); }
 .mini { flex: none; width: 21px; }
 
@@ -140,6 +160,77 @@ figure svg { width: 100%; height: auto; } figure text { font: 14px var(--texte);
 .barres { display: grid; gap: .8rem; } .barres li { display: grid; grid-template-columns: 6.500rem 1fr 3.200rem; gap: .8rem; align-items: center; }
 .rail { height: 24px; border-radius: 6px; background: var(--couloir); overflow: hidden; } .rail i { display: block; height: 100%; background: var(--corail); }
 
+/* La file des patients */
+.file-patients { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.colonne { padding: .9rem .8rem 1rem; border: 4px solid var(--mur); border-top-width: 9px; border-radius: 8px; background: var(--sol); min-height: 9rem; }
+.colonne h2 { display: flex; justify-content: space-between; gap: .5rem; font-size: 1.050rem; margin-bottom: .7rem; }
+.colonne ul { display: grid; gap: .5rem; } .colonne .vide { margin: 0; }
+.carte-patient { display: grid; gap: .2rem; padding: .65rem .75rem; border-radius: 9px; background: var(--fond); font-size: .94rem; line-height: 1.35; text-decoration: none; }
+.carte-patient:hover { background: var(--couloir); }
+.carte-patient b { font-size: 1.020rem; }
+.ligne-carte { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.faire { padding: .2rem .6rem; border-radius: 7px; background: var(--plein); color: var(--sur-plein); font-weight: 650; font-size: .86rem; white-space: nowrap; }
+.tri { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 6px; font: 750 .95rem var(--chiffres); color: #043a38; }
+.t1 { background: #2b0703; color: #fff; } .t2 { background: var(--corail); } .t3 { background: var(--ambre); } .t4 { background: #9fd9c9; } .t5 { background: #cfdedc; }
+.hospitalises { margin-top: 1.800rem; }
+.hospitalises .choix { flex: none; flex-wrap: nowrap; } .choix span { white-space: nowrap; } .filtres .choix label { flex: none; } .filtres { flex-wrap: wrap; }
+.patients-table td:last-child, .patients-table th:last-child { text-align: left; }
+
+/* Le dossier */
+.retour { padding-top: 1.100rem; } .retour a::before { content: '← '; }
+.dossier-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem 2rem; align-items: start; padding: .5rem 0 1.300rem; }
+.dossier-tete h1 { font-size: clamp(1.900rem, 3vw, 2.600rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: .3rem; }
+.dossier-tete .boutons { grid-row: 2; grid-column: 1; } .dossier-lit { grid-column: 2; grid-row: 1 / 3; }
+.allergie { display: inline-block; margin-top: .5rem; padding: .25rem .7rem; border-radius: 6px; background: var(--corail); color: #2b0703; font-weight: 700; }
+.dossier-lit { display: flex; align-items: center; gap: 1rem; padding: .4rem .6rem; border: 0; border-radius: 10px; background: none; text-align: left; line-height: 1.3; } .dossier-lit:hover { background: var(--couloir); }
+.dossier-lit .lit { width: 58px; } .dossier-lit b { display: block; font-size: 1.700rem; line-height: 1.1; }
+/* Six pièces en enfilade, reliées par des portes */
+.parcours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 5px solid var(--mur); border-radius: 6px; background: var(--sol); }
+.parcours li { position: relative; min-height: 74px; padding: .65rem .9rem; line-height: 1.3; }
+.parcours li + li::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--mur) 0 26%, transparent 26% 74%, var(--mur) 74%); }
+.parcours span { display: block; font-size: .9rem; color: var(--encre-2); }
+.parcours .faite { background: var(--vert-p); } .parcours .ici { background: var(--encre); color: var(--sol); } .parcours .ici span { color: inherit; } .parcours .a-venir b, .parcours .sautee b { color: var(--encre-2); font-weight: 500; }
+.prochaine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin: 1.100rem 0; padding: 1.100rem 1.300rem; border-radius: 12px; background: var(--bleu-p); }
+.prochaine h2 { font-size: 1.350rem; margin-bottom: .2rem; } .prochaine.finie { background: var(--couloir); }
+.prochaine + .panneau { margin-bottom: 1.300rem; }
+.dossier-corps { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.800rem; align-items: start; margin-top: 1.500rem; }
+.dossier-corps > * { display: grid; gap: 1.800rem; } .dossier-corps h2 { font-size: 1.250rem; } .dossier-corps .faits { margin-top: .5rem; }
+.titre-section { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: .6rem; }
+.surveillance { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 1rem; }
+.score-grand { display: grid; align-content: center; padding: 1rem; border-radius: 12px; background: var(--vert-p); } .score-grand > b { font-size: 3.600rem; line-height: 1; } .score-grand span { font-weight: 700; } .score-grand small { font-weight: 400; }
+.score-grand.haute { background: var(--ambre-p); } .score-grand.urgente { background: var(--corail); color: #2b0703; } .score-grand.urgente small { color: inherit; }
+.courbes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.courbes li { padding: .7rem .9rem; border-radius: 12px; background: var(--sol); } .courbes > li > span { font-size: .92rem; } .courbes b { display: block; font-weight: 500; font-size: .92rem; } .courbes b .num { font-size: 1.500rem; font-weight: 700; }
+.courbes svg { width: 100%; height: 44px; } .courbes polyline { fill: none; stroke: var(--vert); stroke-width: 2.500; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .courbes circle { fill: var(--vert); }
+details > summary { cursor: pointer; } .dossier-corps details { margin-top: .7rem; } .dossier-corps summary { font-weight: 650; } .releves { margin-top: .6rem; font-size: .93rem; } .releves th, .releves td { padding: .45rem .5rem; } .releves td small { display: block; margin: 0; }
+.traitements li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; padding: .85rem 1rem; background: var(--sol); } .traitements li + li { border-top: 1px solid var(--trait); }
+.traitements li:first-child { border-radius: 12px 12px 0 0; } .traitements li:last-child { border-radius: 0 0 12px 12px; } .traitements li:only-child { border-radius: 12px; }
+.traitements .finie { background: none; } .genre { margin-left: .6rem; color: var(--encre-2); font-size: .88rem; } .resultat { margin: .3rem 0; padding: .4rem .7rem; border-radius: 7px; background: var(--vert-p); }
+.observations li { padding: .6rem 0; border-top: 1px solid var(--trait); }
+
+/* Brancardage, prévision, hors service */
+.course { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--trait); line-height: 1.4; }
+.course small { margin-top: .2rem; }
+.hors-service { margin-top: 1.500rem; } .hors-service h2 { font-size: 1.150rem; margin-bottom: .5rem; } .hors-service li { display: flex; align-items: center; gap: .8rem; }
+.zone-afflux .ailes { border-color: var(--corail); }
+.marches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: end; max-width: 760px; margin-bottom: 1.600rem; }
+.marches li { display: grid; gap: .3rem; } .marches b { font-size: 1.700rem; line-height: 1; } .marches i { display: block; border-radius: 6px 6px 0 0; background: var(--vert); border-top: 6px solid var(--mur); } .marches span { font-size: .92rem; }
+.prevision-table th, .prevision-table td { text-align: center !important; padding-inline: .4rem; } .prevision-table th:first-child { text-align: left !important; padding-left: .8rem; } .prevision-table tbody th { border-top: 1px solid var(--trait); border-bottom: 0; font-size: 1rem; } .prevision-table small { font-weight: 400; }
+.case { display: inline-grid; place-items: center; min-width: 44px; padding: .3rem .4rem; border-radius: 7px; font-weight: 700; font-size: 1.100rem; } .manque { background: var(--corail-p); color: var(--corail-t); } .juste { background: var(--ambre-p); color: var(--ambre-t); } .large { background: var(--vert-p); color: var(--vert-t); }
+.legende-prevision { margin: 1rem 0 .4rem; } .legende-prevision .case { min-width: 30px; padding: .1rem .3rem; font-size: .9rem; } .legende-prevision .case + .case, .legende-prevision .case:not(:first-child) { margin-left: 1rem; }
+
+/* Documents à imprimer */
+.document { width: min(calc(100% - 1.500rem), 760px); max-height: calc(100dvh - 1.500rem); border-radius: 14px; background: var(--couloir); overflow-y: auto; }
+.outils-document { position: sticky; top: 0; display: flex; justify-content: space-between; padding: .8rem 1rem; background: var(--couloir); }
+.papier { margin: 0 1rem 1rem; padding: 2.200rem 2.400rem; background: #fff; color: #10201f; line-height: 1.55; }
+.papier header { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 3px solid #043a38; } .papier header div:last-child { text-align: right; }
+.papier h2 { margin: 1.600rem 0 .8rem; font-size: 1.700rem; } .papier h3 { margin: 1.100rem 0 .2rem; font-size: 1.050rem; } .papier .faits dt { color: #45625f; } .papier .lignes li { padding: .7rem 0; border-top: 1px solid #bfd2cc; }
+.papier footer { display: flex; justify-content: space-between; margin-top: 3rem; min-height: 90px; } .signature { color: #45625f; }
+.bracelet, .etiquette-lit { display: flex; align-items: center; gap: 1.100rem; margin: 0 1rem 1rem; padding: .8rem 1rem; border-radius: 12px; background: #fff; color: #000; }
+.bracelet { width: 520px; max-width: calc(100% - 2rem); } .bracelet .qr { width: 118px; } .bracelet b { font-size: 1.300rem; } .bracelet .allergie { background: #000; color: #fff; }
+.etiquette-lit { width: 380px; max-width: calc(100% - 2rem); border: 3px solid #000; } .etiquette-lit .qr { width: 140px; } .etiquette-lit b { font-size: 3rem; line-height: 1; }
+.qr { flex: none; } .aide { margin: 0 1rem 1.200rem; } .code-famille { display: flex; gap: 1.500rem; align-items: center; } .code-famille .qr { width: 170px; } .grand { font-size: 2.200rem; font-weight: 700; margin: .4rem 0; }
+
 /* Fiche du lit et formulaires */
 dialog { color: var(--encre); background: var(--sol); border: 3px solid var(--mur); padding: 0; }
 dialog h2:focus { outline: 0; }
@@ -152,10 +243,16 @@ dialog::backdrop { background: rgb(3 38 36 / .55); }
 .fiche-tete h2 { font-size: 2.700rem; font-weight: 750; margin-bottom: .4rem; } .fiche-tete p { margin-top: .4rem; }
 .faits { margin-top: 1.300rem; } .faits div { display: grid; grid-template-columns: 8rem 1fr; padding: .5rem 0; border-top: 1px solid var(--trait); } .faits dt { color: var(--encre-2); } .faits dd { font-weight: 600; }
 .fiche-actions { display: grid; gap: .6rem; margin: 1.100rem 0 1.700rem; } .fiche-actions form { display: grid; gap: .8rem; } .fiche h3 { margin-bottom: .5rem; }
-.feuille { width: min(calc(100% - 1.500rem), 540px); max-height: calc(100dvh - 1.500rem); border-radius: 18px; border-top-width: 14px; overflow-y: auto; }
+.feuille { width: min(calc(100% - 1.500rem), 620px); max-height: calc(100dvh - 1.500rem); border-radius: 18px; border-top-width: 14px; overflow-y: auto; }
 .feuille form { display: grid; gap: 1.100rem; padding: 1.200rem 1.500rem 1.500rem; } .feuille header { display: flex; justify-content: space-between; align-items: center; } .feuille h2 { font-size: 1.500rem; }
 .feuille footer .btn { width: 100%; min-height: 48px; }
 .cote-a-cote { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
+.avec-unite { position: relative; } .avec-unite input { padding-right: 3.600rem !important; } .avec-unite > span { position: absolute; right: .75rem; top: 50%; transform: translateY(-50%); font-weight: 400; font-size: .9rem; color: var(--encre-2); pointer-events: none; }
+.champ input[type=range] { padding: 0; min-height: 32px; border: 0; accent-color: var(--plein); } .champ:has(input[type=range]) { grid-template-columns: 1fr 2.500rem; } .champ input[type=range] { grid-column: 1; } .champ output { text-align: right; font-size: 1.200rem; align-self: center; }
+.score-direct { padding: .7rem .9rem; border-radius: 9px; background: var(--fond); }
+#identite, #programme { display: grid; gap: 1.100rem; } #inconnu { justify-self: start; }
+#trouves button { width: 100%; padding: .55rem .7rem; border: 0; border-radius: 8px; background: var(--fond); text-align: left; } #trouves li { margin-top: .35rem; } #trouves .choisi { padding: .6rem .7rem; border-radius: 8px; background: var(--vert-p); }
 .choix { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; border: 0; } .choix legend { padding: 0; margin-bottom: .35rem; font-weight: 650; font-size: .95rem; }
 .choix input { position: absolute; opacity: 0; } .choix span { display: block; padding: .55rem 1rem; border: 1.500px solid var(--trait); border-radius: var(--rayon); cursor: pointer; }
 .choix input:checked + span { background: var(--encre); color: var(--sol); border-color: var(--mur); } .choix input:focus-visible + span { outline: 3px solid var(--bleu); outline-offset: 2px; }
@@ -167,7 +264,8 @@ dialog::backdrop { background: rgb(3 38 36 / .55); }
   .qui { display: none; }
   .plan-et-cote { grid-template-columns: 1fr; } .cote { grid-template-columns: 1fr 1fr; }
   .deux-colonnes { grid-template-columns: minmax(0, 1fr) 340px; } .deux-colonnes.inverse { grid-template-columns: 300px minmax(0, 1fr); }
-  .barre { gap: 1rem; } #onglets a { padding-inline: .6rem; }
+  .barre { gap: .8rem; } #onglets a { padding-inline: .5rem; font-size: .95rem; } .direct { font-size: 0; gap: 0; }
+  .file-patients { grid-template-columns: 1fr 1fr; } .dossier-corps { grid-template-columns: minmax(0, 1fr) 330px; }
 }
 @media (max-width: 900px) {
   .app { padding-bottom: 88px; }
@@ -176,7 +274,15 @@ dialog::backdrop { background: rgb(3 38 36 / .55); }
   #onglets { position: fixed; z-index: 12; inset: auto 0 0; margin: 0; padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom)); justify-content: space-around; background: var(--sol); border-top: 4px solid var(--mur); }
   #onglets a { min-height: 48px; padding: .3rem .8rem; border-radius: 8px; font-size: .95rem; } #onglets .secondaire { display: none; }
   .ailes { flex-direction: column; } .aile { flex: none; } .aile + .aile { border-left: 0; border-top: 5px solid var(--mur); }
-  .cote, .deux-colonnes, .deux-colonnes.inverse, .taches, .graphes { grid-template-columns: 1fr; }
+  .cote, .deux-colonnes, .deux-colonnes.inverse, .taches, .graphes, .dossier-corps { grid-template-columns: minmax(0, 1fr); }
+  .file-patients { grid-template-columns: minmax(0, 1fr); } .colonne { min-height: 0; }
+  .parcours { grid-template-columns: repeat(3, minmax(0, 1fr)); } .parcours li { min-height: 66px; padding: .5rem .6rem; } .parcours li:nth-child(n + 4) { border-top: 4px solid var(--mur); } .parcours li:nth-child(4)::before { display: none; }
+  .dossier-tete { grid-template-columns: minmax(0, 1fr); } .dossier-tete .boutons, .dossier-lit { grid-row: auto; grid-column: 1; } .dossier-lit { justify-self: start; padding-left: 0; }
+  .surveillance { grid-template-columns: 1fr; } .score-grand { grid-template-columns: auto 1fr; gap: 1rem; align-items: center; } .releves { display: block; overflow-x: auto; white-space: nowrap; }
+  .prevision-table { display: block; overflow-x: auto; } .case { min-width: 34px; } .marches b { font-size: 1.300rem; } .marches span { font-size: .78rem; }
+  .trois { grid-template-columns: 1fr 1fr; } .code-famille { flex-direction: column; align-items: start; } .papier { padding: 1.300rem; }
+  .patients-table thead { display: none; } .patients-table tr { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; padding: .7rem .9rem; border-top: 1px solid var(--trait); } .patients-table td { padding: 0; border: 0; } .patients-table td small { display: block; margin: 0; } .patients-table td:nth-child(even) { text-align: right; }
+  #bandeaux { top: 66px; }
   .etats { gap: 3px; } .etats button { flex: 1 1 0 !important; flex-direction: column; justify-content: flex-start; gap: .15rem; padding: .5rem .2rem; font-size: .76rem; line-height: 1.15; text-align: center; min-height: 82px; } .etats .mini { display: none; } .etats b { font-size: 1.500rem; }
   .place { font-size: .68rem; } .place .lit { width: min(100%, 34px); }
   aside.panneau { position: static; order: -1; }
@@ -191,4 +297,8 @@ dialog::backdrop { background: rgb(3 38 36 / .55); }
   #message { bottom: 92px; width: max-content; }
 }
 @media (max-width: 420px) { .compte { margin-left: 0; } .direct { font-size: .84rem; } }
-@media print { .barre, .btn, .cote { display: none; } .app { background: #fff; } }
+@media print {
+  .barre, .btn, .cote, #bandeaux, #message, .aide, .outils-document { display: none !important; } .app { padding: 0; background: #fff; }
+  .app:has(#document[open]) > *:not(#document) { display: none !important; }
+  .document[open] { position: static; width: 100%; max-width: none; max-height: none; margin: 0; border: 0; overflow: visible; background: #fff; } .papier { margin: 0; padding: 0; }
+}

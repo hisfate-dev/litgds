@@ -6,12 +6,12 @@ use Illuminate\Console\Command;
 use PDO;
 use PDOException;
 
-/** Prépare tout en une commande : clé, base MySQL, tables et données de démonstration. */
+/** Prépare tout en une commande : clé, base MySQL, tables et données de départ. */
 class Installer extends Command
 {
     protected $signature = 'litgds:installer {--force : Efface la base et recommence}';
 
-    protected $description = 'Crée la base MySQL et y charge les données de démonstration';
+    protected $description = 'Crée la base MySQL et y charge les données de départ';
 
     public function handle(): int
     {
@@ -31,7 +31,12 @@ class Installer extends Command
 
         $base = str_replace('`', '', $c['database']);
         $pdo->exec("CREATE DATABASE IF NOT EXISTS `$base` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        $pleine = $pdo->query("SHOW TABLES FROM `$base` LIKE 'lits'")->fetch();
+        $a = fn (string $table) => (bool) $pdo->query("SHOW TABLES FROM `$base` LIKE '$table'")->fetch();
+        $pleine = $a('lits');
+        if ($pleine && ! $a('sejours')) {
+            $this->warn('La base vient d\'une ancienne version de LitGDS. Elle est recréée avec le parcours du patient.');
+            $pleine = false;
+        }
 
         if ($pleine && ! $this->option('force')) {
             $this->info("La base « $base » est déjà prête. Pour repartir de zéro : php artisan litgds:installer --force");

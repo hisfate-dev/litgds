@@ -20,6 +20,10 @@ return new class extends Migration
             $t->char('lettre', 1)->unique();
             $t->unsignedTinyInteger('etage');
             $t->unsignedSmallInteger('capacite');
+            // La zone d'afflux reste fermée ; le plan d'afflux massif l'ouvre.
+            $t->boolean('ouvert')->default(true);
+            $t->dateTime('ouvert_depuis')->nullable();
+            $t->string('ouvert_motif', 160)->nullable();
         });
 
         Schema::create('utilisateurs', function (Blueprint $t) {

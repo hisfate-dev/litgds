@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\EtatLit;
 use App\Models\Admission;
 use App\Models\Lit;
+use App\Models\Sejour;
 use App\Models\TacheNettoyage;
 use Illuminate\Support\Collection;
 
@@ -17,8 +18,11 @@ use Illuminate\Support\Collection;
  */
 class AgentVeille
 {
-    /** @param Collection<int, Lit> $lits lits avec service, occupation, tâche et réservation */
-    public function alertes(Collection $lits, Collection $admissions): array
+    /**
+     * @param  Collection<int, Lit>  $lits  lits avec service, occupation, tâche et réservation
+     * @param  Collection<int, Sejour>  $sejours  séjours en cours, avec leur dernier relevé de constantes
+     */
+    public function alertes(Collection $lits, Collection $admissions, Collection $sejours): array
     {
         $s = config('litgds.seuils');
         $alertes = [];
@@ -31,6 +35,21 @@ class AgentVeille
             if ($min >= $s['admission'][$a->priorite]) {
                 $ajouter('admission', $a->priorite === 'URGENTE' ? 3 : 2, "Demande n° {$a->id} sans lit",
                     "{$a->service->nom}, attend depuis ".Duree::texte($a->date_demande), ['admission_id' => $a->id]);
+            }
+        }
+
+        foreach ($sejours as $sejour) {
+            $min = (int) $sejour->depuis()->diffInMinutes(now(), true);
+            $nom = $sejour->patient->nomComplet();
+            if ($sejour->etape === 'ARRIVE' && $min >= $s['arrivee']) {
+                $ajouter('tri', 3, "$nom attend le tri", 'Depuis '.Duree::texte($sejour->date_arrivee), ['sejour_id' => $sejour->id]);
+            } elseif ($sejour->etape === 'TRIE' && $sejour->tri_niveau && $min > $s['tri'][$sejour->tri_niveau]) {
+                $ajouter('medecin', $sejour->tri_niveau <= 2 ? 3 : 2, "$nom attend le médecin",
+                    "Tri {$sejour->tri_niveau}, depuis ".Duree::texte($sejour->date_tri), ['sejour_id' => $sejour->id]);
+            }
+            if (($sejour->derniereConstante?->score ?? 0) >= $s['score']) {
+                $ajouter('score', 3, "$nom : score {$sejour->derniereConstante->score}",
+                    'Relevé il y a '.Duree::texte($sejour->derniereConstante->date), ['sejour_id' => $sejour->id]);
             }
         }
 
@@ -86,8 +105,7 @@ class AgentVeille
 
     public function admissionsOuvertes(): Collection
     {
-        return Admission::with(['patient', 'service', 'auteur',
-            'propositions' => fn ($q) => $q->whereIn('statut', ['PROPOSEE', 'VALIDEE'])->orderBy('rang')->with('lit.service')])
+        return Admission::with(['patient', 'service', 'auteur', 'propositionsUtiles.lit.service'])
             ->whereIn('statut', ['EN_ATTENTE', 'VALIDEE'])
             ->orderByRaw("FIELD(statut, 'EN_ATTENTE', 'VALIDEE'), FIELD(priorite, 'URGENTE', 'HAUTE', 'NORMALE'), date_demande")
             ->get();

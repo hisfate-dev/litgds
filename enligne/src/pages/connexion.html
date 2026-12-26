@@ -24,24 +24,27 @@
                 <input type="password" name="mot_de_passe" autocomplete="current-password" required></label>
             <button class="btn fort">Se connecter</button>
         </form>
-                    <div class="couverture-page">
-                <h2>Comptes de démonstration</h2>
-                <p>Choisissez un métier : l'adresse et le mot de passe se remplissent. Vous entrez dans votre propre salle de démonstration ; ce que vous y faites n'est visible que par ceux à qui vous donnez son lien.</p>
+                    <details class="couverture-page">
+                <summary>Entrer avec un compte de présentation</summary>
                 <div class="comptes">
-                                            <button type="button" data-email="admission@litgds.test">Agent des admissions</button>
-                                            <button type="button" data-email="medecin@litgds.test">Médecin</button>
-                                            <button type="button" data-email="infirmier@litgds.test">Infirmier / cadre de santé</button>
-                                            <button type="button" data-email="entretien@litgds.test">Agent d&#039;entretien</button>
-                                            <button type="button" data-email="admin@litgds.test">Administrateur</button>
+                                            <button type="button" data-email="admission@litgds.local">Agent des admissions</button>
+                                            <button type="button" data-email="medecin@litgds.local">Médecin</button>
+                                            <button type="button" data-email="infirmier@litgds.local">Infirmier / cadre de santé</button>
+                                            <button type="button" data-email="entretien@litgds.local">Agent d&#039;entretien</button>
+                                            <button type="button" data-email="admin@litgds.local">Administrateur</button>
+                                            <button type="button" data-email="brancardier@litgds.local">Brancardier</button>
                                     </div>
-            </div>
+            </details>
             </div>
 </main>
 <script>
+    const formulaire = document.querySelector('.drap');
+    // Un QR code scanné sans être connecté : on garde la page demandée jusqu'après la connexion.
+    if (location.hash.startsWith('#/')) formulaire.action += location.hash;
     document.querySelectorAll('[data-email]').forEach((b) => b.addEventListener('click', () => {
-        document.querySelector('[name=email]').value = b.dataset.email;
-        document.querySelector('[name=mot_de_passe]').value = "litgds-2026";
-        document.querySelector('.drap .btn').focus();
+        formulaire.elements.email.value = b.dataset.email;
+        formulaire.elements.mot_de_passe.value = "litgds-2026";
+        formulaire.requestSubmit();
     }));
 </script>
 </body>

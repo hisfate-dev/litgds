@@ -1,7 +1,9 @@
-/* Seulement en ligne : partager sa salle de démonstration, ou la remettre à zéro. */
+/* Seulement en ligne : partager sa salle, ou la remettre à zéro (administrateur). */
+import { contexte } from './outils.js';
+
 const lien = document.querySelector('#partager');
 lien.addEventListener('click', async () => {
-  const adresse = `${location.origin}/connexion?salle=${lien.dataset.salle}`;
+  const adresse = `${location.origin}/connexion?salle=${contexte.salle}`;
   try { await navigator.clipboard.writeText(adresse); lien.textContent = 'Lien copié'; } catch { lien.textContent = adresse; }
   setTimeout(() => (lien.textContent = 'Copier le lien de la salle'), 4000);
 });

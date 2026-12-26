@@ -13,7 +13,7 @@ export function blocDemande(a, { limite = 3 } = {}) {
     <header class="demande-tete">
       <h3>Demande n° <span class="num">${a.id}</span></h3>
       <span class="etat ${a.priorite.toLowerCase()}">${PRIORITES[a.priorite]}</span>
-      <p><b>${h(a.patient.nom)}</b>, ${a.patient.sexe === 'F' ? 'femme' : 'homme'}, ${a.patient.age} ans. ${a.type === 'TRANSFERT' ? 'Transfert' : 'Entrée'} en <b>${h(a.service)}</b>, ${besoins(a)}.</p>
+      <p><a class="lien" href="#/patient?n=${a.sejour_id}">${h(a.patient.nom)}</a>, ${a.patient.sexe === 'F' ? 'femme' : 'homme'}, ${a.patient.age ?? 'âge inconnu'}${a.patient.age == null ? '' : ' ans'}. ${a.type === 'TRANSFERT' ? 'Transfert' : 'Entrée'} en <b>${h(a.service)}</b>, ${besoins(a)}.</p>
       ${a.motif ? `<p>${h(a.motif)}</p>` : ''}
       <p class="attend">Demandée par ${h(a.auteur)}, attend depuis ${duree(a.date_demande)}</p>
     </header>
